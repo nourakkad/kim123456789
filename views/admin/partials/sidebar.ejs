@@ -1,0 +1,58 @@
+<!-- Sidebar -->
+<aside class="navbar navbar-vertical navbar-expand-lg navbar-light bg-white border-end">
+  <div class="container-fluid">
+    <div class="collapse navbar-collapse" id="navbar-menu">
+      <ul class="navbar-nav pt-lg-3">
+        <li class="nav-item <%= title === 'Admin Dashboard' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/dashboard">
+            <span class="nav-link-icon"><i class="ti ti-home"></i></span>
+            <span class="nav-link-title">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Products' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/products">
+            <span class="nav-link-icon"><i class="ti ti-shopping-bag"></i></span>
+            <span class="nav-link-title">Products</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Gallery' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/gallery">
+            <span class="nav-link-icon"><i class="ti ti-photo"></i></span>
+            <span class="nav-link-title">Gallery</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Orders' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/orders">
+            <span class="nav-link-icon"><i class="ti ti-shopping-cart"></i></span>
+            <span class="nav-link-title">Orders</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Contacts' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/contacts">
+            <span class="nav-link-icon"><i class="ti ti-mail"></i></span>
+            <span class="nav-link-title">Contacts</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Categories' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/categories">
+            <span class="nav-link-icon"><i class="ti ti-category"></i></span>
+            <span class="nav-link-title">Categories</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Site Settings' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/settings">
+            <span class="nav-link-icon"><i class="ti ti-settings"></i></span>
+            <span class="nav-link-title">Settings</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/" target="_blank">
+            <span class="nav-link-icon"><i class="ti ti-external-link"></i></span>
+            <span class="nav-link-title">View Site</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</aside>
+

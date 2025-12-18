@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Orders | Admin</title>
+  
+  <!-- Tabler CSS (self-hosted) -->
+  <link href="/vendor/tabler/css/tabler.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+    <%- include('partials/header') %>
+    <%- include('partials/sidebar') %>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <h2 class="page-title">Manage Orders</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <!-- Stats -->
+          <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Pending Orders</div>
+                  </div>
+                  <div class="h1 mb-0" id="pendingCount">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Processing</div>
+                  </div>
+                  <div class="h1 mb-0" id="processingCount">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Total Revenue</div>
+                  </div>
+                  <div class="h1 mb-0" id="totalRevenue">$0</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Total Orders</div>
+                  </div>
+                  <div class="h1 mb-0" id="totalOrders">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <div id="ordersContainer">
+                <div class="text-center py-5">
+                  <div class="spinner-border" role="status"></div>
+                  <p class="mt-2">Loading orders...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal fade" id="orderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Update Order Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="orderForm">
+          <div class="modal-body">
+            <input type="hidden" id="orderId">
+            
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="status" required>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Tracking Number</label>
+              <input type="text" class="form-control" id="trackingNumber">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Note</label>
+              <textarea class="form-control" id="note" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle (ensures window.bootstrap is available) -->
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- Tabler JS (self-hosted) -->
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+  
+  <script>
+    let modal = null;
+    try {
+      if (window.bootstrap && document.getElementById('orderModal')) {
+        modal = new window.bootstrap.Modal(document.getElementById('orderModal'));
+      }
+    } catch (e) {
+      console.error('Bootstrap modal not available:', e);
+    }
+
+    function hideOrderModal() {
+      const el = document.getElementById('orderModal');
+      try {
+        if (window.bootstrap && el) {
+          const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
+          inst.hide();
+        } else if (el) {
+          el.classList.remove('show');
+          document.body.classList.remove('modal-open');
+          document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        }
+      } catch (e) {
+        console.error('Error hiding order modal:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      loadOrders();
+    });
+
+    async function loadStats() {
+      try {
+        const response = await fetch('/api/orders/admin/stats', {
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          document.getElementById('pendingCount').textContent = data.data.pendingOrders;
+          document.getElementById('processingCount').textContent = data.data.processingOrders;
+          document.getElementById('totalRevenue').textContent = '$' + data.data.totalRevenue.toFixed(2);
+          document.getElementById('totalOrders').textContent = data.data.totalOrders;
+        } else {
+          document.getElementById('pendingCount').textContent = '0';
+          document.getElementById('processingCount').textContent = '0';
+          document.getElementById('totalRevenue').textContent = '$0';
+          document.getElementById('totalOrders').textContent = '0';
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const response = await fetch('/api/orders/admin/all?limit=50', {
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          displayOrders(data.data);
+        } else {
+          document.getElementById('ordersContainer').innerHTML = '<div class="alert alert-warning">No orders to display or failed to load.</div>';
+        }
+      } catch (error) {
+        console.error('Error loading orders:', error);
+        document.getElementById('ordersContainer').innerHTML = '<div class="alert alert-danger">Error loading orders</div>';
+      }
+    }
+
+    function displayOrders(orders) {
+      const container = document.getElementById('ordersContainer');
+      
+      if (orders.length === 0) {
+        container.innerHTML = '<div class="text-center py-4"><p>No orders found.</p></div>';
+        return;
+      }
+
+      let html = '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Order#</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>';
+
+      orders.forEach(order => {
+        const statusClass = 
+          order.status === 'delivered' ? 'bg-success' :
+          order.status === 'shipped' ? 'bg-info' :
+          order.status === 'processing' ? 'bg-warning' :
+          order.status === 'cancelled' ? 'bg-danger' :
+          'bg-secondary';
+
+        html += `
+          <tr>
+            <td><strong>#${order.orderNumber}</strong></td>
+            <td>${order.customer.firstName} ${order.customer.lastName}<br><small class="text-muted">${order.customer.email}</small></td>
+            <td>${order.items.length} item(s)</td>
+            <td><strong>$${order.total.toFixed(2)}</strong></td>
+            <td><span class="badge ${statusClass}">${order.status}</span></td>
+            <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="editOrder('${order._id}', '${order.status}', '${order.trackingNumber || ''}')">
+                <i class="ti ti-edit"></i> Update
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }
+
+    function editOrder(id, status, trackingNumber) {
+      document.getElementById('orderId').value = id;
+      document.getElementById('status').value = status;
+      document.getElementById('trackingNumber').value = trackingNumber;
+      if (modal) {
+        modal.show();
+      }
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const orderId = document.getElementById('orderId').value;
+      const status = document.getElementById('status').value;
+      const trackingNumber = document.getElementById('trackingNumber').value;
+      const note = document.getElementById('note').value;
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
+
+      try {
+        const response = await fetch(`/api/orders/${orderId}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, trackingNumber, note }),
+          credentials: 'same-origin'
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          alert('Order updated successfully');
+          hideOrderModal();
+          loadStats();
+          loadOrders();
+          document.getElementById('orderForm').reset();
+        } else {
+          alert(data.message || 'Error updating order');
+        }
+      } catch (error) {
+        console.error('Error updating order:', error);
+        alert('Error updating order');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Update';
+      }
+    });
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        fetch('/api/auth/logout', { method: 'POST' })
+          .then(() => window.location.href = '/admin/login');
+      }
+    }
+  </script>
+</body>
+</html>
+

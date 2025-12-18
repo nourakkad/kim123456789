@@ -1,0 +1,122 @@
+<%- include('./partials/header') %>
+
+<div class="page-wrapper">
+  <div class="container-xl">
+    <div class="page-header d-print-none">
+      <div class="row align-items-center">
+        <div class="col">
+          <h2 class="page-title">Contacts</h2>
+          <div class="text-muted mt-1">Manage incoming contact submissions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="container-xl">
+      <div class="card">
+        <div class="card-body border-bottom py-3">
+          <form class="row g-2" method="get" action="/admin/contacts">
+            <div class="col-sm-3">
+              <input type="text" name="q" value="<%= (filters && filters.q) || '' %>" class="form-control" placeholder="Search name, email, subject, message">
+            </div>
+            <div class="col-sm-2">
+              <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                <% ['new','read','replied','archived'].forEach(function(s){ %>
+                  <option value="<%= s %>" <%= (filters && filters.status === s) ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-2">
+              <input type="date" name="from" value="<%= (filters && filters.from) || '' %>" class="form-control" placeholder="From">
+            </div>
+            <div class="col-sm-2">
+              <input type="date" name="to" value="<%= (filters && filters.to) || '' %>" class="form-control" placeholder="To">
+            </div>
+            <div class="col-sm-3 text-end">
+              <button class="btn btn-primary" type="submit">Apply</button>
+              <a class="btn btn-outline-secondary" href="/admin/contacts">Reset</a>
+              <a class="btn btn-outline-success" href="/admin/contacts/export?<%= new URLSearchParams(filters || {}).toString() %>">Export CSV</a>
+            </div>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (contacts && contacts.length) { %>
+                <% contacts.forEach(function(c){ %>
+                  <tr>
+                    <td><%= new Date(c.createdAt).toLocaleString() %></td>
+                    <td><%= c.name %></td>
+                    <td><a href="mailto:<%= c.email %>"><%= c.email %></a></td>
+                    <td><%= c.phone || '' %></td>
+                    <td><%= c.subject || '' %></td>
+                    <td style="max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= c.message %></td>
+                    <td><%= c.source || '' %></td>
+                    <td>
+                      <span class="badge <%=
+                        c.status === 'new' ? 'bg-blue' :
+                        c.status === 'read' ? 'bg-secondary' :
+                        c.status === 'replied' ? 'bg-green' :
+                        'bg-muted' %>"><%= c.status %></span>
+                    </td>
+                    <td class="text-end">
+                      <form action="/admin/contacts/<%= c._id %>/status" method="post" class="d-inline">
+                        <select name="status" class="form-select form-select-sm d-inline w-auto me-2">
+                          <% ['new','read','replied','archived'].forEach(function(s){ %>
+                            <option value="<%= s %>" <%= c.status === s ? 'selected' : '' %>><%= s %></option>
+                          <% }) %>
+                        </select>
+                        <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr>
+                  <td colspan="9" class="text-center text-muted py-4">No contacts yet.</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (pagination && pagination.totalPages > 1) { %>
+          <div class="card-footer d-flex align-items-center">
+            <p class="m-0 text-muted">Showing page <%= pagination.page %> of <%= pagination.totalPages %> (total <%= pagination.total %>)</p>
+            <ul class="pagination m-0 ms-auto">
+              <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+                <a class="page-link" href="?page=<%= pagination.page - 1 %>">prev</a>
+              </li>
+              <% for (let i=1;i<=pagination.totalPages;i++){ %>
+                <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                  <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                </li>
+              <% } %>
+              <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+                <a class="page-link" href="?page=<%= pagination.page + 1 %>">next</a>
+              </li>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>
+
+

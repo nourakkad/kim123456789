@@ -1,0 +1,119 @@
+<footer class="bg-secondary text-white mt-16">
+  <div class="container mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <!-- About Section -->
+      <div>
+        <h3 class="text-xl font-bold mb-4"><%= settings.siteName || 'EcommerceKam' %></h3>
+        <p class="text-gray-400 text-sm">
+          <%= settings.siteDescription || 'Your trusted online store for quality products' %>
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3 class="text-xl font-bold mb-4">Quick Links</h3>
+        <ul class="space-y-2">
+          <li><a href="/" class="text-gray-300 hover:text-primary transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Home</a></li>
+          <li><a href="/products" class="text-gray-300 hover:text-primary transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Products</a></li>
+          <li><a href="/gallery" class="text-gray-300 hover:text-primary transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Gallery</a></li>
+          <li><a href="/about" class="text-gray-300 hover:text-primary transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>About Us</a></li>
+          <li><a href="/contact" class="text-gray-300 hover:text-primary transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div>
+        <h3 class="text-xl font-bold mb-4">Contact Info</h3>
+        <ul class="space-y-3 text-gray-300 text-sm">
+          <% if (settings.phone) { %>
+          <li>
+            <i class="fas fa-phone mr-2"></i>
+            <a href="tel:<%= settings.phone %>" class="hover:text-primary transition"><%= settings.phone %></a>
+          </li>
+          <% } %>
+          <% if (settings.email) { %>
+          <li>
+            <i class="fas fa-envelope mr-2"></i>
+            <a href="mailto:<%= settings.email %>" class="hover:text-primary transition"><%= settings.email %></a>
+          </li>
+          <% } %>
+          <% if (settings.address) { %>
+          <li>
+            <i class="fas fa-map-marker-alt mr-2"></i>
+            <%= settings.address %>
+          </li>
+          <% } %>
+          <% if (settings.businessHours) { %>
+          <li>
+            <i class="fas fa-clock mr-2"></i>
+            <%= settings.businessHours %>
+          </li>
+          <% } %>
+        </ul>
+      </div>
+
+      <!-- Social Media -->
+      <div>
+        <h3 class="text-xl font-bold mb-4">Follow Us</h3>
+        <div class="flex space-x-4">
+          <% if (settings.facebook) { %>
+          <a href="<%= settings.facebook %>" target="_blank" class="bg-blue-600 hover:bg-blue-700 p-3 rounded-full transition">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <% } %>
+          <% if (settings.twitter) { %>
+          <a href="<%= settings.twitter %>" target="_blank" class="bg-blue-400 hover:bg-blue-500 p-3 rounded-full transition">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <% } %>
+          <% if (settings.instagram) { %>
+          <a href="<%= settings.instagram %>" target="_blank" class="bg-pink-600 hover:bg-pink-700 p-3 rounded-full transition">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <% } %>
+          <% if (settings.linkedin) { %>
+          <a href="<%= settings.linkedin %>" target="_blank" class="bg-blue-700 hover:bg-blue-800 p-3 rounded-full transition">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+          <% } %>
+          <% if (settings.youtube) { %>
+          <a href="<%= settings.youtube %>" target="_blank" class="bg-red-600 hover:bg-red-700 p-3 rounded-full transition">
+            <i class="fab fa-youtube"></i>
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300 text-sm">
+      <p>&copy; <%= new Date().getFullYear() %> <%= settings.siteName || 'EcommerceKam' %>. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button id="back-to-top" class="fixed bottom-8 right-8 bg-primary hover:bg-blue-600 text-white p-3 rounded-full shadow-lg hidden transition-all">
+  <i class="fas fa-arrow-up"></i>
+</button>
+
+<script>
+  // Back to top functionality
+  const backToTopButton = document.getElementById('back-to-top');
+  
+  window.addEventListener('scroll', function() {
+    if (window.pageYOffset > 300) {
+      backToTopButton.classList.remove('hidden');
+    } else {
+      backToTopButton.classList.add('hidden');
+    }
+  });
+  
+  backToTopButton.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
+

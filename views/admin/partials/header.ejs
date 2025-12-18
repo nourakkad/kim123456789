@@ -1,0 +1,31 @@
+<!-- Navbar -->
+<header class="navbar navbar-expand-md navbar-light d-print-none">
+  <div class="container-xl">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <h1 class="navbar-brand d-none-navbar-horizontal pe-0 pe-md-3">
+      <a href="/admin/dashboard">Admin Dashboard</a>
+    </h1>
+    <div class="navbar-nav flex-row order-md-last">
+      <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown">
+          <span class="avatar avatar-sm">
+            <i class="ti ti-user"></i>
+          </span>
+          <div class="d-none d-xl-block ps-2">
+            <div><%= user.username %></div>
+            <div class="mt-1 small text-muted"><%= user.role %></div>
+          </div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a href="#" class="dropdown-item" onclick="logout()">
+            <i class="ti ti-logout me-2"></i>
+            Logout
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+

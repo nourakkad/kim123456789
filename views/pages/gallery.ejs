@@ -1,0 +1,148 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Page Header -->
+<section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold mb-4">Gallery</h1>
+      <p class="text-xl">Explore our visual collection</p>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery Section -->
+<section class="py-12">
+  <div class="container mx-auto px-4">
+    <!-- Category Filter -->
+    <div class="mb-8 flex items-center gap-2 flex-wrap justify-center">
+      <a href="/gallery" class="px-4 py-2 rounded-lg <%= currentCategory === '' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
+        All
+      </a>
+      <% categories.forEach(category => { %>
+        <a href="/gallery?category=<%= category %>" class="px-4 py-2 rounded-lg <%= currentCategory === category ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
+          <%= category %>
+        </a>
+      <% }) %>
+    </div>
+
+    <!-- Gallery Grid -->
+    <% if (galleryItems && galleryItems.length > 0) { %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+        <% galleryItems.forEach(item => { %>
+          <div
+            class="relative group overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-all cursor-pointer"
+            data-image-url="<%= item.imageUrl %>"
+            data-title="<%= item.title %>"
+            data-description="<%= item.description || '' %>"
+            onclick="openLightboxFromElement(this)"
+          >
+            <div class="aspect-square overflow-hidden">
+              <img src="<%= item.imageUrl %>" alt="<%= item.title %>" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+            </div>
+            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
+              <div class="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-4">
+                <i class="fas fa-search-plus text-3xl mb-3"></i>
+                <h3 class="text-lg font-bold mb-1"><%= item.title %></h3>
+                <% if (item.description) { %>
+                  <p class="text-sm line-clamp-2"><%= item.description %></p>
+                <% } %>
+              </div>
+            </div>
+            <% if (item.featured) { %>
+              <div class="absolute top-2 right-2 bg-accent text-white px-3 py-1 rounded-full text-xs font-semibold">
+                Featured
+              </div>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (pagination.totalPages > 1) { %>
+        <div class="flex justify-center items-center gap-2">
+          <% if (pagination.page > 1) { %>
+            <a href="/gallery?page=<%= pagination.page - 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+              <i class="fas fa-chevron-left"></i> Previous
+            </a>
+          <% } %>
+
+          <span class="px-4 py-2 bg-primary text-white rounded-lg">
+            Page <%= pagination.page %> of <%= pagination.totalPages %>
+          </span>
+
+          <% if (pagination.page < pagination.totalPages) { %>
+            <a href="/gallery?page=<%= pagination.page + 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+              Next <i class="fas fa-chevron-right"></i>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+    <% } else { %>
+      <div class="text-center py-16">
+        <i class="fas fa-images text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-600 mb-2">No Gallery Items Found</h3>
+        <p class="text-gray-500">
+          <% if (currentCategory) { %>
+            No gallery items available in this category.
+          <% } else { %>
+            No gallery items available at the moment.
+          <% } %>
+        </p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="lightbox" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center p-4">
+  <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white text-4xl hover:text-gray-300 transition">
+    <i class="fas fa-times"></i>
+  </button>
+  <div class="max-w-5xl w-full">
+    <img id="lightbox-image" src="" alt="" class="w-full h-auto max-h-[80vh] object-contain mb-4">
+    <div class="text-white text-center">
+      <h3 id="lightbox-title" class="text-2xl font-bold mb-2"></h3>
+      <p id="lightbox-description" class="text-gray-300"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openLightbox(imageUrl, title, description) {
+    document.getElementById('lightbox').classList.remove('hidden');
+    document.getElementById('lightbox-image').src = imageUrl;
+    document.getElementById('lightbox-title').textContent = title;
+    document.getElementById('lightbox-description').textContent = description;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function openLightboxFromElement(element) {
+    var imageUrl = element.getAttribute('data-image-url') || '';
+    var title = element.getAttribute('data-title') || '';
+    var description = element.getAttribute('data-description') || '';
+    openLightbox(imageUrl, title, description);
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Close on escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLightbox();
+    }
+  });
+
+  // Close on background click
+  document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeLightbox();
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>
+

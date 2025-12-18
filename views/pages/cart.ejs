@@ -1,0 +1,157 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Page Header -->
+<section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold mb-4">Shopping Cart</h1>
+      <p class="text-xl">Review your items before checkout</p>
+    </div>
+  </div>
+</section>
+
+<!-- Cart Section -->
+<section class="py-12">
+  <div class="container mx-auto px-4">
+    <div class="max-w-6xl mx-auto">
+      <div id="cart-container">
+        <!-- Cart items will be loaded here by JavaScript -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Load and display cart items
+  function loadCartPage() {
+    const container = document.getElementById('cart-container');
+    const items = shoppingCart.getItems();
+    
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-16">
+          <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
+          <h3 class="text-2xl font-bold text-gray-600 mb-2">Your cart is empty</h3>
+          <p class="text-gray-500 mb-6">Start shopping to add items to your cart</p>
+          <a href="/products" class="inline-block bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-600 transition">
+            <i class="fas fa-shopping-bag mr-2"></i>
+            Browse Products
+          </a>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '<div class="grid lg:grid-cols-3 gap-8">';
+    
+    // Cart items
+    html += '<div class="lg:col-span-2"><div class="bg-white rounded-lg shadow-lg p-6">';
+    html += '<h2 class="text-2xl font-bold text-gray-800 mb-6">Cart Items</h2>';
+    
+    items.forEach(item => {
+      html += `
+        <div class="flex items-center gap-4 border-b border-gray-200 py-4" id="cart-item-${item._id}">
+          <img src="${item.imageUrl}" alt="${item.name}" class="w-20 h-20 object-cover rounded" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">
+          <div class="flex-1">
+            <h3 class="font-bold text-gray-800">${item.name}</h3>
+            <p class="text-primary font-semibold">$${item.price.toFixed(2)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateItemQuantity('${item._id}', ${item.quantity - 1})" class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded">
+              <i class="fas fa-minus"></i>
+            </button>
+            <span class="w-12 text-center font-semibold">${item.quantity}</span>
+            <button onclick="updateItemQuantity('${item._id}', ${item.quantity + 1})" class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-gray-800">$${(item.price * item.quantity).toFixed(2)}</p>
+            <button onclick="removeFromCart('${item._id}')" class="text-red-500 hover:text-red-700 text-sm mt-1">
+              <i class="fas fa-trash mr-1"></i>Remove
+            </button>
+          </div>
+        </div>
+      `;
+    });
+    
+    html += '</div></div>';
+    
+    // Order summary
+    const total = shoppingCart.getTotal();
+    const tax = total * 0.1; // 10% tax
+    const shipping = 10; // Flat shipping
+    const grandTotal = total + tax + shipping;
+    
+    html += `
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
+          <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Summary</h2>
+          
+          <div class="space-y-3 mb-6">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Subtotal</span>
+              <span class="font-semibold">$${total.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Tax (10%)</span>
+              <span class="font-semibold">$${tax.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Shipping</span>
+              <span class="font-semibold">$${shipping.toFixed(2)}</span>
+            </div>
+            <div class="border-t border-gray-200 pt-3 flex justify-between text-lg">
+              <span class="font-bold text-gray-800">Total</span>
+              <span class="font-bold text-primary">$${grandTotal.toFixed(2)}</span>
+            </div>
+          </div>
+          
+          <a href="/checkout" class="block w-full bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition mb-3 text-center">
+            <i class="fas fa-lock mr-2"></i>
+            Proceed to Checkout
+          </a>
+          
+          <a href="/products" class="block text-center text-primary hover:underline">
+            <i class="fas fa-arrow-left mr-1"></i>
+            Continue Shopping
+          </a>
+          
+          <button onclick="clearCartConfirm()" class="w-full mt-4 text-red-500 hover:text-red-700 text-sm">
+            <i class="fas fa-trash mr-1"></i>
+            Clear Cart
+          </button>
+        </div>
+      </div>
+    `;
+    
+    html += '</div>';
+    container.innerHTML = html;
+  }
+  
+  function updateItemQuantity(productId, newQuantity) {
+    shoppingCart.updateQuantity(productId, newQuantity);
+    loadCartPage();
+  }
+  
+  function removeFromCart(productId) {
+    if (confirm('Remove this item from cart?')) {
+      shoppingCart.removeItem(productId);
+      loadCartPage();
+    }
+  }
+  
+  function clearCartConfirm() {
+    if (confirm('Are you sure you want to clear your cart?')) {
+      shoppingCart.clearCart();
+      loadCartPage();
+    }
+  }
+  
+  // Load cart on page load
+  document.addEventListener('DOMContentLoaded', loadCartPage);
+</script>
+
+<%- include('../partials/footer') %>
+

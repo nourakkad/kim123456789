@@ -1,0 +1,137 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Page Header -->
+<section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold mb-4">About Us</h1>
+      <p class="text-xl">Engineering energy & fueling solutions for modern stations</p>
+    </div>
+  </div>
+</section>
+
+<!-- About Content -->
+<section class="py-16">
+  <div class="container mx-auto px-4">
+    <div class="max-w-4xl mx-auto">
+      <!-- Company Story -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Our Story</h2>
+        <div class="prose max-w-none text-gray-600">
+          <p class="mb-4">
+            Welcome to <%= settings.siteName || 'EcommerceKam' %> — a provider of end-to-end solutions for fuel stations, LPG/CNG/LNG infrastructure, EV charging and station automation. We partner with operators to design, supply and support reliable systems that perform in demanding environments.
+          </p>
+          <p class="mb-4">
+            Our multidisciplinary team brings decades of experience across dispensing, storage, cryogenics, power electronics and telemetry. From single-site upgrades to network rollouts, we deliver projects on time with uncompromising safety.
+          </p>
+          <p class="mb-4">
+            We believe in long-term partnerships: engineered products, transparent delivery, and responsive after-sales support.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mission & Vision -->
+      <div class="grid md:grid-cols-2 gap-8 mb-16">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <div class="text-primary text-4xl mb-4">
+            <i class="fas fa-bullseye"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-4">Our Mission</h3>
+          <p class="text-gray-600">
+            Deliver robust fueling and energy solutions that maximize uptime and safety while reducing total cost of ownership.
+          </p>
+        </div>
+
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <div class="text-secondary text-4xl mb-4">
+            <i class="fas fa-eye"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-4">Our Vision</h3>
+          <p class="text-gray-600">
+            Be the trusted partner for integrated fuel, gas and EV station infrastructure across emerging and mature markets.
+          </p>
+        </div>
+      </div>
+
+      <!-- Core Values -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Our Core Values</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="text-center">
+            <div class="bg-primary text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-heart text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Customer First</h3>
+            <p class="text-gray-600 text-sm">Operators’ uptime and safety drive our decisions</p>
+          </div>
+
+          <div class="text-center">
+            <div class="bg-secondary text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-star text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Quality</h3>
+            <p class="text-gray-600 text-sm">Industry-standard equipment, validated and supported</p>
+          </div>
+
+          <div class="text-center">
+            <div class="bg-accent text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-handshake text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Integrity</h3>
+            <p class="text-gray-600 text-sm">Clear scope, honest timelines and long-term support</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Choose Us -->
+      <div class="bg-gray-100 p-8 rounded-lg">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Why Choose Us?</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="flex items-start space-x-4">
+            <div class="text-primary text-2xl flex-shrink-0">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-gray-800 mb-1">Certified Equipment</h4>
+              <p class="text-gray-600 text-sm">Dispensing, storage and charging systems built to standard</p>
+            </div>
+          </div>
+
+          <div class="flex items-start space-x-4">
+            <div class="text-primary text-2xl flex-shrink-0">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-gray-800 mb-1">Project Delivery</h4>
+              <p class="text-gray-600 text-sm">From design to commissioning and training</p>
+            </div>
+          </div>
+
+          <div class="flex items-start space-x-4">
+            <div class="text-primary text-2xl flex-shrink-0">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-gray-800 mb-1">Automation & Telemetry</h4>
+              <p class="text-gray-600 text-sm">Real-time monitoring, POS integration and reporting</p>
+            </div>
+          </div>
+
+          <div class="flex items-start space-x-4">
+            <div class="text-primary text-2xl flex-shrink-0">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-gray-800 mb-1">After-Sales Support</h4>
+              <p class="text-gray-600 text-sm">Preventive maintenance and quick response</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

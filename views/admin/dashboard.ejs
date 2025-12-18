@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Admin</title>
+  
+  <!-- Tabler CSS (self-hosted) -->
+  <link href="/vendor/tabler/css/tabler.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+    <!-- Navbar -->
+    <header class="navbar navbar-expand-md navbar-light d-print-none">
+      <div class="container-xl">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <h1 class="navbar-brand d-none-navbar-horizontal pe-0 pe-md-3">
+          <a href="/admin/dashboard">Admin Dashboard</a>
+        </h1>
+        <div class="navbar-nav flex-row order-md-last">
+          <div class="nav-item dropdown">
+            <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown">
+              <span class="avatar avatar-sm">
+                <i class="ti ti-user"></i>
+              </span>
+              <div class="d-none d-xl-block ps-2">
+                <div><%= user.username %></div>
+                <div class="mt-1 small text-muted"><%= user.role %></div>
+              </div>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a href="#" class="dropdown-item" onclick="logout()">
+                <i class="ti ti-logout me-2"></i>
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="navbar navbar-vertical navbar-expand-lg navbar-light bg-white border-end">
+      <div class="container-fluid">
+        <div class="collapse navbar-collapse" id="navbar-menu">
+          <ul class="navbar-nav pt-lg-3">
+            <li class="nav-item active">
+              <a class="nav-link" href="/admin/dashboard">
+                <span class="nav-link-icon"><i class="ti ti-home"></i></span>
+                <span class="nav-link-title">Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/products">
+                <span class="nav-link-icon"><i class="ti ti-shopping-bag"></i></span>
+                <span class="nav-link-title">Products</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/gallery">
+                <span class="nav-link-icon"><i class="ti ti-photo"></i></span>
+                <span class="nav-link-title">Gallery</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/settings">
+                <span class="nav-link-icon"><i class="ti ti-settings"></i></span>
+                <span class="nav-link-title">Settings</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_blank">
+                <span class="nav-link-icon"><i class="ti ti-external-link"></i></span>
+                <span class="nav-link-title">View Site</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <h2 class="page-title">Dashboard</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <!-- Statistics Cards -->
+          <div class="row row-deck row-cards">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Total Products</div>
+                  </div>
+                  <div class="h1 mb-3"><%= stats.products %></div>
+                  <div class="d-flex mb-2">
+                    <div>Featured: <%= stats.featuredProducts %></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Gallery Items</div>
+                  </div>
+                  <div class="h1 mb-3"><%= stats.gallery %></div>
+                  <div class="d-flex mb-2">
+                    <div>Featured: <%= stats.featuredGallery %></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Quick Actions</div>
+                  </div>
+                  <div class="mt-3">
+                    <a href="/admin/products" class="btn btn-primary btn-sm w-100 mb-2">
+                      <i class="ti ti-plus me-1"></i> Add Product
+                    </a>
+                    <a href="/admin/gallery" class="btn btn-secondary btn-sm w-100">
+                      <i class="ti ti-plus me-1"></i> Add Gallery
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Welcome</div>
+                  </div>
+                  <div class="h3 mb-3"><%= user.username %></div>
+                  <div class="text-muted">
+                    Last login: <%= user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'N/A' %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Quick Links</h3>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-3 mb-3">
+                      <a href="/admin/products" class="btn btn-outline-primary w-100">
+                        <i class="ti ti-shopping-bag me-2"></i>
+                        Manage Products
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <a href="/admin/gallery" class="btn btn-outline-secondary w-100">
+                        <i class="ti ti-photo me-2"></i>
+                        Manage Gallery
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <a href="/admin/settings" class="btn btn-outline-info w-100">
+                        <i class="ti ti-settings me-2"></i>
+                        Site Settings
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <a href="/" target="_blank" class="btn btn-outline-success w-100">
+                        <i class="ti ti-external-link me-2"></i>
+                        View Website
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle (ensures window.bootstrap is available) -->
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- Tabler JS (self-hosted) -->
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+  
+  <script>
+    async function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          window.location.href = '/admin/login';
+        } catch (error) {
+          console.error('Logout error:', error);
+          alert('Error logging out');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+

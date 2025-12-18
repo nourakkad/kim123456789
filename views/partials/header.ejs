@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  
+  <!-- SEO Meta Tags -->
+  <title><%= title %> | <%= settings.siteName || 'EcommerceKam' %></title>
+  <meta name="description" content="<%= settings.siteDescription || 'Your trusted online store' %>">
+  <meta name="keywords" content="<%= settings.siteKeywords || 'ecommerce, shop, online store' %>">
+  <meta name="author" content="<%= settings.siteName || 'EcommerceKam' %>">
+  
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="<%= title %> | <%= settings.siteName || 'EcommerceKam' %>">
+  <meta property="og:description" content="<%= settings.siteDescription || 'Your trusted online store' %>">
+  <meta property="og:type" content="website">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="<%= settings.favicon || '/favicon.svg' %>">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind (self-hosted build) -->
+  <link rel="stylesheet" href="/css/tailwind.css?v=<%= (settings && settings.updatedAt) ? new Date(settings.updatedAt).getTime() : '' %>">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css?v=<%= (settings && settings.updatedAt) ? new Date(settings.updatedAt).getTime() : '' %>">
+  
+  <!-- Cart JavaScript -->
+  <script src="/js/cart.js" defer></script>
+</head>
+<body class="bg-white font-sans">
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | <%= title %></title>
+  
+  <!-- Tabler CSS (self-hosted) -->
+  <link href="/vendor/tabler/css/tabler.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column bg-light">
+  <div class="page page-center">
+    <div class="container container-tight py-4">
+      <div class="text-center mb-4">
+        <h1 class="display-6 fw-bold text-primary">Admin Dashboard</h1>
+        <p class="text-muted">Sign in to your account</p>
+      </div>
+      
+      <div class="card card-md">
+        <div class="card-body">
+          <h2 class="h2 text-center mb-4">Login to your account</h2>
+          
+          <div id="alert-container"></div>
+          
+          <form id="loginForm">
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+            </div>
+            
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary w-100" id="loginBtn">
+                <i class="ti ti-login me-2"></i>
+                Sign in
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle (ensures window.bootstrap is available) -->
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- Tabler JS (self-hosted) -->
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+  
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const alertContainer = document.getElementById('alert-container');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      // Disable button
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showAlert('Login successful! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = '/admin/dashboard';
+          }, 1000);
+        } else {
+          showAlert(data.message || 'Login failed', 'danger');
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="ti ti-login me-2"></i>Sign in';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showAlert('An error occurred. Please try again.', 'danger');
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="ti ti-login me-2"></i>Sign in';
+      }
+    });
+
+    function showAlert(message, type) {
+      alertContainer.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div>${message}</div>
+          </div>
+          <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
+

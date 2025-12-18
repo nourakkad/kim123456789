@@ -1,0 +1,87 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<section class="py-12 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">My Wishlist</h1>
+    
+    <% if (wishlist && wishlist.length > 0) { %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <% wishlist.forEach(product => { %>
+          <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all">
+            <div class="relative h-56 overflow-hidden">
+              <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-full object-cover">
+              <button onclick="removeFromWishlist('<%= product._id %>')" class="absolute top-2 right-2 bg-red-500 text-white w-8 h-8 rounded-full hover:bg-red-600">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="p-4">
+              <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-1"><%= product.name %></h3>
+              <p class="text-gray-600 text-sm mb-3 line-clamp-2"><%= product.description %></p>
+              <div class="flex justify-between items-center">
+                <span class="text-xl font-bold text-primary">$<%= product.price.toFixed(2) %></span>
+                <div class="flex gap-2">
+                  <button
+                    class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition text-sm"
+                    data-id="<%= product._id %>"
+                    data-name="<%= product.name %>"
+                    data-price="<%= product.price %>"
+                    data-image-url="<%= product.imageUrl %>"
+                    onclick="addToCartFromWishlist(this)"
+                  >
+                    <i class="fas fa-cart-plus"></i>
+                  </button>
+                  <a href="/products/<%= product._id %>" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition text-sm">
+                    View
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="bg-white rounded-lg shadow-lg p-12 text-center max-w-2xl mx-auto">
+        <i class="fas fa-heart text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-600 mb-2">Your Wishlist is Empty</h3>
+        <p class="text-gray-500 mb-6">Save your favorite items here!</p>
+        <a href="/products" class="inline-block bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-600 transition">
+          Browse Products
+        </a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<script>
+  async function removeFromWishlist(productId) {
+    try {
+      const response = await fetch(`/api/customers/wishlist/${productId}`, {
+        method: 'DELETE'
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Error: ' + data.message);
+      }
+    } catch (error) {
+      alert('Error removing from wishlist');
+    }
+  }
+  
+  function addToCartFromWishlist(button) {
+    var product = {
+      _id: button.getAttribute('data-id'),
+      name: button.getAttribute('data-name'),
+      price: parseFloat(button.getAttribute('data-price')),
+      imageUrl: button.getAttribute('data-image-url')
+    };
+    addToCart(product);
+  }
+</script>
+
+<%- include('../partials/footer') %>
+
