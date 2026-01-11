@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Page Header -->
+<section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center">
+      <h1 class="text-5xl font-bold mb-4">Our Agents & Partners</h1>
+      <p class="text-xl">Local expertise supporting your fueling and energy projects</p>
+    </div>
+  </div>
+</section>
+
+<!-- Agents Grid -->
+<section class="py-16 bg-gray-50">
+  <div class="container mx-auto px-4 max-w-6xl">
+    <div class="grid gap-8 md:grid-cols-3">
+      <!-- Example agent card -->
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Regional Agent</h2>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+            Fuel · LPG · EV
+          </span>
+        </div>
+        <p class="text-gray-600 text-sm mb-4">
+          Dedicated local representative for sales, project coordination and after‑sales support.
+        </p>
+        <div class="mt-auto text-sm text-gray-500">
+          <p><i class="fas fa-map-marker-alt mr-2 text-primary"></i> Your country / region</p>
+          <p class="mt-1"><i class="fas fa-envelope mr-2 text-primary"></i> info@example.com</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Service Partner</h2>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-secondary/10 text-secondary">
+            Service
+          </span>
+        </div>
+        <p class="text-gray-600 text-sm mb-4">
+          Certified team for commissioning, preventive maintenance and troubleshooting.
+        </p>
+        <div class="mt-auto text-sm text-gray-500">
+          <p><i class="fas fa-map-marker-alt mr-2 text-secondary"></i> Key markets</p>
+          <p class="mt-1"><i class="fas fa-phone mr-2 text-secondary"></i> +000 000 000</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Become an Agent</h2>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent">
+            Opportunity
+          </span>
+        </div>
+        <p class="text-gray-600 text-sm mb-4">
+          Interested in representing our solutions in your region? Share your profile and market focus.
+        </p>
+        <a
+          href="/contact"
+          class="inline-flex items-center justify-center px-5 py-3 mt-auto rounded-full bg-primary text-white text-sm font-semibold hover:bg-secondary transition"
+        >
+          <i class="fas fa-paper-plane mr-2"></i>
+          Contact our team
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+
+

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { protectAdmin } = require('../middleware/auth');
+const User = require('../models/User');
 const Product = require('../models/Product');
 const Gallery = require('../models/Gallery');
 const Settings = require('../models/Settings');
@@ -90,6 +91,82 @@ router.get('/settings', async (req, res) => {
     res.status(500).render('pages/error', {
       title: 'Error',
       message: 'Error loading settings page'
+    });
+  }
+});
+
+// Admin Pro page - only for adminPro role, can update admin/adminPro passwords
+router.get('/adminpro', async (req, res) => {
+  try {
+    if (!req.user || req.user.role !== 'adminPro') {
+      return res.status(403).render('pages/error', {
+        title: 'Forbidden',
+        message: 'You are not authorized to access this page.'
+      });
+    }
+
+    res.render('admin/adminpro', {
+      title: 'Admin Pro',
+      message: null,
+      error: null
+    });
+  } catch (error) {
+    console.error('Admin Pro page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading Admin Pro page'
+    });
+  }
+});
+
+// Handle Admin Pro password updates
+router.post('/adminpro/passwords', async (req, res) => {
+  try {
+    if (!req.user || req.user.role !== 'adminPro') {
+      return res.status(403).render('pages/error', {
+        title: 'Forbidden',
+        message: 'You are not authorized to perform this action.'
+      });
+    }
+
+    const { adminNewPassword, adminProNewPassword } = req.body || {};
+    let messageParts = [];
+
+    // Update primary admin password (first active admin user)
+    if (adminNewPassword && adminNewPassword.trim().length >= 6) {
+      const adminUser = await User.findOne({ role: 'admin', isActive: true }).select('+password');
+      if (adminUser) {
+        adminUser.password = adminNewPassword.trim();
+        await adminUser.save();
+        messageParts.push('Admin password updated');
+      } else {
+        messageParts.push('No active admin user found to update');
+      }
+    }
+
+    // Update current adminPro password
+    if (adminProNewPassword && adminProNewPassword.trim().length >= 6) {
+      const adminProUser = await User.findById(req.user._id).select('+password');
+      if (adminProUser) {
+        adminProUser.password = adminProNewPassword.trim();
+        await adminProUser.save();
+        messageParts.push('Admin Pro password updated');
+      }
+    }
+
+    const message = messageParts.length ? messageParts.join('. ') : 'No changes made';
+
+    res.render('admin/adminpro', {
+      title: 'Admin Pro',
+      message,
+      error: null
+    });
+  } catch (error) {
+    console.error('Admin Pro password update error:', error);
+    res.status(500).render('admin/adminpro', {
+      title: 'Admin Pro',
+      message: null,
+      error: 'Failed to update passwords. Please try again.'
     });
   }
 });

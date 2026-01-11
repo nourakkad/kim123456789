@@ -61,6 +61,20 @@ router.get('/about', (req, res) => {
   });
 });
 
+// Agents page
+router.get('/agents', (req, res) => {
+  res.render('pages/agents', {
+    title: 'Agents'
+  });
+});
+
+// Services page
+router.get('/services', (req, res) => {
+  res.render('pages/services', {
+    title: 'Services'
+  });
+});
+
 // Products page
 router.get('/products', async (req, res) => {
   try {

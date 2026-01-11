@@ -26,6 +26,15 @@ const defaultAdmin = {
   isActive: true
 };
 
+// Default Admin Pro user data
+const defaultAdminPro = {
+  username: process.env.ADMINPRO_USER || 'adminpro',
+  email: process.env.ADMINPRO_EMAIL || 'adminpro@example.com',
+  password: process.env.ADMINPRO_PASS || 'adminpro123',
+  role: 'adminPro',
+  isActive: true
+};
+
 // Sample product data (Energy & Fueling solutions)
 const sampleProducts = [
   {
@@ -169,6 +178,12 @@ async function seedDatabase() {
     console.log(`✅ Admin user created: ${admin.username} (${admin.email})`);
     console.log(`   Password: ${defaultAdmin.password}\n`);
 
+    // Create Admin Pro user
+    console.log('🛡️  Creating Admin Pro user...');
+    const adminPro = await User.create(defaultAdminPro);
+    console.log(`✅ Admin Pro user created: ${adminPro.username} (${adminPro.email})`);
+    console.log(`   Password: ${defaultAdminPro.password}\n`);
+
     // Create sample customer
     console.log('👥 Creating sample customer...');
     const customer = await Customer.create({
@@ -228,9 +243,13 @@ async function seedDatabase() {
     console.log(`   ✓ Settings: Configured`);
     console.log('\n🔐 Admin Login Credentials:');
     console.log(`   URL: http://localhost:3000/admin`);
-    console.log(`   Username: ${admin.username}`);
-    console.log(`   Email: ${admin.email}`);
-    console.log(`   Password: ${defaultAdmin.password}`);
+    console.log(`   Admin Username: ${admin.username}`);
+    console.log(`   Admin Email: ${admin.email}`);
+    console.log(`   Admin Password: ${defaultAdmin.password}`);
+    console.log('   ---');
+    console.log(`   Admin Pro Username: ${adminPro.username}`);
+    console.log(`   Admin Pro Email: ${adminPro.email}`);
+    console.log(`   Admin Pro Password: ${defaultAdminPro.password}`);
     console.log('\n👤 Customer Login Credentials:');
     console.log(`   URL: http://localhost:3000/login`);
     console.log(`   Email: ${customer.email}`);

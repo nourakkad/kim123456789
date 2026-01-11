@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Admin</title>
+  
+  <!-- Tabler CSS (self-hosted) -->
+  <link href="/vendor/tabler/css/tabler.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+    <%- include('partials/header') %>
+    <%- include('partials/sidebar') %>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <h2 class="page-title">Admin Pro – Security</h2>
+              <div class="text-muted mt-1">
+                Manage passwords for the main admin account and this Admin Pro account.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-danger" role="alert">
+              <%= error %>
+            </div>
+          <% } %>
+          <% if (typeof message !== 'undefined' && message) { %>
+            <div class="alert alert-success" role="alert">
+              <%= message %>
+            </div>
+          <% } %>
+
+          <div class="row row-cards">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Update Admin Password</h3>
+                </div>
+                <div class="card-body">
+                  <form action="/admin/adminpro/passwords" method="POST">
+                    <div class="mb-3">
+                      <label class="form-label">New Admin Password</label>
+                      <input
+                        type="password"
+                        name="adminNewPassword"
+                        class="form-control"
+                        minlength="6"
+                        placeholder="Enter new password for main admin"
+                      >
+                      <small class="form-hint">Applies to the first active user with role "admin".</small>
+                    </div>
+
+                    <div class="card-footer text-end border-0 px-0">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-lock-check me-1"></i>
+                        Update Admin Password
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Update Admin Pro Password</h3>
+                </div>
+                <div class="card-body">
+                  <form action="/admin/adminpro/passwords" method="POST">
+                    <div class="mb-3">
+                      <label class="form-label">New Admin Pro Password</label>
+                      <input
+                        type="password"
+                        name="adminProNewPassword"
+                        class="form-control"
+                        minlength="6"
+                        placeholder="Enter new password for this Admin Pro user"
+                      >
+                      <small class="form-hint">Updates the password of the currently logged-in Admin Pro user.</small>
+                    </div>
+
+                    <div class="card-footer text-end border-0 px-0">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-shield-lock me-1"></i>
+                        Update Admin Pro Password
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle (ensures window.bootstrap is available) -->
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- Tabler JS (self-hosted) -->
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+</body>
+</html>
+
+

@@ -1,10 +1,12 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Generate JWT Token
+// Generate JWT Token for admin/adminPro users (short-lived)
 const generateToken = (id) => {
+  // Default to 1 hour for admin/adminPro sessions
+  const adminExpire = process.env.ADMIN_JWT_EXPIRE || '1h';
   return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || '7d'
+    expiresIn: adminExpire
   });
 };
 
@@ -63,8 +65,10 @@ exports.login = async (req, res) => {
     const isProd = process.env.NODE_ENV === 'production';
     const secureFlag = isProd ? !!isHttps : false;
 
+    // 1 hour cookie expiry to match token lifetime (can be overridden via ADMIN_SESSION_MINUTES)
+    const sessionMinutes = parseInt(process.env.ADMIN_SESSION_MINUTES || '60', 10);
     const cookieOptions = {
-      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      expires: new Date(Date.now() + sessionMinutes * 60 * 1000),
       httpOnly: true,
       secure: secureFlag,
       sameSite: secureFlag ? 'none' : 'lax'
@@ -166,8 +170,9 @@ exports.updatePassword = async (req, res) => {
     // Generate new token
     const token = generateToken(user._id);
 
+    const sessionMinutes = parseInt(process.env.ADMIN_SESSION_MINUTES || '60', 10);
     res.cookie('token', token, {
-      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      expires: new Date(Date.now() + sessionMinutes * 60 * 1000),
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production'
     });

@@ -2,24 +2,21 @@
 <%- include('../partials/navbar') %>
 
 <main>
-  <!-- Hero / Intro Section -->
-  <section id="top" class="relative overflow-hidden animated-gradient-bg text-white min-h-screen flex items-center">
-    <!-- Floating Particles -->
-    <div class="particle particle-1"></div>
-    <div class="particle particle-2"></div>
-    <div class="particle particle-3"></div>
-    <div class="particle particle-4"></div>
-    <div class="particle particle-5"></div>
-    <div class="particle particle-6"></div>
-    <div class="particle particle-7"></div>
-    <div class="particle particle-8"></div>
-    
-    <!-- Ambient glow effects -->
-    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-accent/20 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
-    
-    <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.24)_0,_transparent_55%),radial-gradient(circle_at_bottom,_rgba(0,0,0,0.55)_0,_transparent_60%)]"></div>
-    
+  <!-- Hero / Intro Section with background video -->
+  <section id="top" class="relative overflow-hidden text-white min-h-screen flex items-center">
+    <!-- Background video -->
+    <video
+      class="absolute inset-0 w-full h-full object-cover"
+      src="/kmahero.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+
+    <!-- Dark overlay for readability -->
+    <div class="absolute inset-0 bg-black/40"></div>
+
     <div class="relative container mx-auto px-4 pt-20 pb-16 lg:pt-32 lg:pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center max-w-7xl">
       <!-- Text Content -->
       <div class="space-y-8 relative z-10">
@@ -33,9 +30,7 @@
           <span class="block bg-gradient-to-r from-white via-slate-100 to-white bg-clip-text text-transparent">
             <%= settings.heroHeading || 'EV Chargers, LPG & Fuel Solutions' %>
           </span>
-          <span class="mt-3 block text-accent glow-text energy-pulse">
-            <%= settings.heroSubheading || 'End-to-end engineering for modern stations.' %>
-          </span>
+         
         </h1>
         
         <p class="text-slate-200/90 text-base sm:text-lg max-w-xl lg:max-w-2xl leading-relaxed animate-fade-in-up delay-300">
@@ -57,30 +52,7 @@
           </a>
         </div>
 
-        <!-- Hero stats - Animated -->
-        <dl class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm animate-fade-in-up delay-500">
-          <div class="group rounded-2xl border border-white/20 bg-white/5 backdrop-blur-sm px-5 py-4 hover:bg-white/10 hover:border-accent/50 transition-all duration-300 card-hover-effect">
-            <dt class="text-slate-200/80 text-xs uppercase tracking-wider">Turnkey Solutions</dt>
-            <dd class="mt-2 text-xl font-bold text-accent flex items-center gap-2">
-              <i class="fas fa-bolt text-sm energy-pulse"></i>
-              EV · LPG · Fuel
-            </dd>
-          </div>
-          <div class="group rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm px-5 py-4 hover:bg-white/10 hover:border-amber-400/50 transition-all duration-300 card-hover-effect">
-            <dt class="text-slate-200/80 text-xs uppercase tracking-wider">Applications</dt>
-            <dd class="mt-2 text-xl font-bold text-amber-300 flex items-center gap-2">
-              <i class="fas fa-building text-sm"></i>
-              Retail &amp; Fleet
-            </dd>
-          </div>
-          <div class="group rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm px-5 py-4 hover:bg-white/10 hover:border-sky-400/50 transition-all duration-300 card-hover-effect">
-            <dt class="text-slate-200/80 text-xs uppercase tracking-wider">Compliance</dt>
-            <dd class="mt-2 text-xl font-bold text-sky-300 flex items-center gap-2">
-              <i class="fas fa-shield-halved text-sm"></i>
-              Safety First
-            </dd>
-          </div>
-        </dl>
+     
       </div>
 
       <!-- Visual Card - Enhanced -->
@@ -113,9 +85,14 @@
                   <i class="fas fa-gas-pump text-3xl text-accent"></i>
                 </div>
                 <p class="font-bold text-lg mb-2">Station rendering</p>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                  Replace with your hero image or 3D visualization of EV chargers, LPG tanks and dispensers.
-                </p>
+                <video
+                class="w-full h-auto block"
+                src="/kmahero.mp4"
+                autoplay
+                muted
+                loop
+                playsinline
+              ></video>
               </div>
             </div>
 
@@ -142,20 +119,7 @@
             </div>
           </div>
 
-          <!-- Floating accent card -->
-          <div class="hidden sm:block absolute -bottom-8 -right-6 w-48 rounded-2xl border border-white/25 bg-slate-950/90 backdrop-blur-xl shadow-xl shadow-accent/30 px-4 py-4 text-xs float-animation card-hover-effect">
-            <p class="font-bold text-accent mb-2 flex items-center gap-2">
-              <i class="fas fa-list-check"></i>
-              Typical station scope
-            </p>
-            <ul class="space-y-1.5 text-slate-200">
-              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent rounded-full"></span> EV chargers (AC/DC)</li>
-              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span> LPG bullets &amp; skid tanks</li>
-              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span> Fuel dispensers &amp; piping</li>
-              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-fuchsia-400 rounded-full"></span> Automation &amp; monitoring</li>
-            </ul>
-          </div>
-          
+        
           <!-- Floating stats badge -->
           <div class="hidden lg:flex absolute -top-4 -left-6 items-center gap-3 px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl float-animation" style="animation-delay: 0.5s;">
               <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent to-emerald-600 flex items-center justify-center text-white font-bold text-lg glow-accent">
