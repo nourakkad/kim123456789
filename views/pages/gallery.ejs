@@ -1,12 +1,13 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
 
 <!-- Page Header -->
 <section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
   <div class="container mx-auto px-4">
     <div class="text-center">
-      <h1 class="text-5xl font-bold mb-4">Gallery</h1>
-      <p class="text-xl">Explore our visual collection</p>
+      <h1 class="text-5xl font-bold mb-4"><%= t.galleryPage.header.title %></h1>
+      <p class="text-xl"><%= t.galleryPage.header.subtitle %></p>
     </div>
   </div>
 </section>
@@ -17,7 +18,7 @@
     <!-- Category Filter -->
     <div class="mb-8 flex items-center gap-2 flex-wrap justify-center">
       <a href="/gallery" class="px-4 py-2 rounded-lg <%= currentCategory === '' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
-        All
+        <%= t.galleryPage.filterAll %>
       </a>
       <% categories.forEach(category => { %>
         <a href="/gallery?category=<%= category %>" class="px-4 py-2 rounded-lg <%= currentCategory === category ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
@@ -33,25 +34,26 @@
           <div
             class="relative group overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-all cursor-pointer"
             data-image-url="<%= item.imageUrl %>"
-            data-title="<%= item.title %>"
-            data-description="<%= item.description || '' %>"
+            data-title="<%= isAr && item.titleAr ? item.titleAr : item.title %>"
+            data-description="<%= isAr && item.descriptionAr ? item.descriptionAr : (item.description || '') %>"
             onclick="openLightboxFromElement(this)"
           >
             <div class="aspect-square overflow-hidden">
-              <img src="<%= item.imageUrl %>" alt="<%= item.title %>" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+              <img src="<%= item.imageUrl %>" alt="<%= item.title || '' %>" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
             </div>
             <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
               <div class="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-4">
                 <i class="fas fa-search-plus text-3xl mb-3"></i>
-                <h3 class="text-lg font-bold mb-1"><%= item.title %></h3>
-                <% if (item.description) { %>
-                  <p class="text-sm line-clamp-2"><%= item.description %></p>
+                <h3 class="text-lg font-bold mb-1"><%= isAr && item.titleAr ? item.titleAr : item.title %></h3>
+                <% const descToShow = isAr && item.descriptionAr ? item.descriptionAr : item.description; %>
+                <% if (descToShow) { %>
+                  <p class="text-sm line-clamp-2"><%= descToShow %></p>
                 <% } %>
               </div>
             </div>
             <% if (item.featured) { %>
               <div class="absolute top-2 right-2 bg-accent text-white px-3 py-1 rounded-full text-xs font-semibold">
-                Featured
+                <%= t.galleryPage.featuredBadge %>
               </div>
             <% } %>
           </div>
@@ -63,17 +65,17 @@
         <div class="flex justify-center items-center gap-2">
           <% if (pagination.page > 1) { %>
             <a href="/gallery?page=<%= pagination.page - 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
-              <i class="fas fa-chevron-left"></i> Previous
+              <i class="fas fa-chevron-left"></i> <%= t.galleryPage.pagination.prev %>
             </a>
           <% } %>
 
           <span class="px-4 py-2 bg-primary text-white rounded-lg">
-            Page <%= pagination.page %> of <%= pagination.totalPages %>
+            <%= t.galleryPage.pagination.pageLabel %> <%= pagination.page %> <%= t.galleryPage.pagination.of %> <%= pagination.totalPages %>
           </span>
 
           <% if (pagination.page < pagination.totalPages) { %>
             <a href="/gallery?page=<%= pagination.page + 1 %><%= currentCategory ? '&category=' + currentCategory : '' %>" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
-              Next <i class="fas fa-chevron-right"></i>
+              <%= t.galleryPage.pagination.next %> <i class="fas fa-chevron-right"></i>
             </a>
           <% } %>
         </div>
@@ -81,12 +83,12 @@
     <% } else { %>
       <div class="text-center py-16">
         <i class="fas fa-images text-6xl text-gray-300 mb-4"></i>
-        <h3 class="text-2xl font-bold text-gray-600 mb-2">No Gallery Items Found</h3>
+        <h3 class="text-2xl font-bold text-gray-600 mb-2"><%= t.galleryPage.empty.title %></h3>
         <p class="text-gray-500">
           <% if (currentCategory) { %>
-            No gallery items available in this category.
+            <%= t.galleryPage.empty.category %>
           <% } else { %>
-            No gallery items available at the moment.
+            <%= t.galleryPage.empty.none %>
           <% } %>
         </p>
       </div>

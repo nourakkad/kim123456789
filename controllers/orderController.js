@@ -320,3 +320,71 @@ exports.getOrderStats = async (req, res) => {
   }
 };
 
+// @desc    Export all orders as CSV (Excel-friendly)
+// @route   GET /api/orders/admin/export/csv
+// @access  Private (Admin)
+exports.exportOrdersCsv = async (req, res) => {
+  try {
+    const orders = await Order.find({})
+      .populate('customer', 'firstName lastName email phone')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const headers = [
+      'OrderId',
+      'CustomerName',
+      'CustomerEmail',
+      'CustomerPhone',
+      'Status',
+      'Subtotal',
+      'Tax',
+      'ShippingCost',
+      'Total',
+      'PaymentMethod',
+      'CreatedAt',
+      'UpdatedAt'
+    ];
+
+    const escape = (value) => {
+      if (value === null || value === undefined) return '';
+      const str = String(value);
+      if (str.includes('"') || str.includes(',') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    let csv = headers.join(',') + '\n';
+
+    orders.forEach((o) => {
+      const customer = o.customer || {};
+      const row = [
+        escape(o._id),
+        escape(`${customer.firstName || ''} ${customer.lastName || ''}`.trim()),
+        escape(customer.email),
+        escape(customer.phone),
+        escape(o.status),
+        escape(o.subtotal),
+        escape(o.tax),
+        escape(o.shippingCost),
+        escape(o.total),
+        escape(o.paymentMethod),
+        escape(o.createdAt),
+        escape(o.updatedAt)
+      ];
+      csv += row.join(',') + '\n';
+    });
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="orders.csv"');
+    return res.status(200).send(csv);
+  } catch (error) {
+    console.error('Error exporting orders CSV:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error exporting orders CSV',
+      error: error.message
+    });
+  }
+};
+

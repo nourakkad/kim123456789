@@ -1,5 +1,6 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
 
 <!-- Login/Register Section -->
 <section class="py-12 bg-gray-50">
@@ -9,65 +10,65 @@
         
         <!-- Login Form -->
         <div class="bg-white rounded-lg shadow-lg p-8">
-          <h2 class="text-3xl font-bold text-gray-800 mb-6">Login</h2>
+          <h2 class="text-3xl font-bold text-gray-800 mb-6"><%= t.auth.login.title %></h2>
           
           <div id="login-alert"></div>
           
           <form id="loginForm">
             <div class="mb-4">
-              <label class="block text-gray-700 font-semibold mb-2">Email</label>
+              <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.login.emailLabel %></label>
               <input type="email" id="login-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
             </div>
             
             <div class="mb-6">
-              <label class="block text-gray-700 font-semibold mb-2">Password</label>
+              <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.login.passwordLabel %></label>
               <input type="password" id="login-password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
             </div>
             
             <button type="submit" class="w-full bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition" id="login-btn">
               <i class="fas fa-sign-in-alt mr-2"></i>
-              Login
+              <%= t.auth.login.button %>
             </button>
           </form>
         </div>
         
         <!-- Register Form -->
         <div class="bg-white rounded-lg shadow-lg p-8">
-          <h2 class="text-3xl font-bold text-gray-800 mb-6">Create Account</h2>
+          <h2 class="text-3xl font-bold text-gray-800 mb-6"><%= t.auth.register.title %></h2>
           
           <div id="register-alert"></div>
           
           <form id="registerForm">
             <div class="grid md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label class="block text-gray-700 font-semibold mb-2">First Name</label>
+                <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.register.firstNameLabel %></label>
                 <input type="text" id="firstName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
               </div>
               <div>
-                <label class="block text-gray-700 font-semibold mb-2">Last Name</label>
+                <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.register.lastNameLabel %></label>
                 <input type="text" id="lastName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
               </div>
             </div>
             
             <div class="mb-4">
-              <label class="block text-gray-700 font-semibold mb-2">Email</label>
+              <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.register.emailLabel %></label>
               <input type="email" id="register-email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
             </div>
             
             <div class="mb-4">
-              <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+              <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.register.phoneLabel %></label>
               <input type="tel" id="phone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
             </div>
             
             <div class="mb-6">
-              <label class="block text-gray-700 font-semibold mb-2">Password</label>
+              <label class="block text-gray-700 font-semibold mb-2"><%= t.auth.register.passwordLabel %></label>
               <input type="password" id="register-password" required minlength="6" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-              <p class="text-sm text-gray-500 mt-1">Minimum 6 characters</p>
+              <p class="text-sm text-gray-500 mt-1"><%= t.auth.register.passwordHint %></p>
             </div>
             
             <button type="submit" class="w-full bg-secondary text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-600 transition" id="register-btn">
               <i class="fas fa-user-plus mr-2"></i>
-              Create Account
+              <%= t.auth.register.button %>
             </button>
           </form>
         </div>
@@ -86,7 +87,7 @@
     const btn = document.getElementById('login-btn');
     
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm mr-2"></span>Logging in...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm mr-2"></span><%= t.auth.login.loggingIn %>';
     
     try {
       const response = await fetch('/api/customers/login', {
@@ -98,17 +99,25 @@
       const data = await response.json();
       
       if (data.success) {
-        showAlert('login-alert', 'Login successful! Redirecting...', 'success');
+        showAlert('login-alert', '<%= t.auth.login.successRedirect %>', 'success');
         setTimeout(() => window.location.href = '/account', 1000);
       } else {
         showAlert('login-alert', data.message, 'error');
+
+        // If backend says email not verified, suggest verification page
+        if (data.message && data.message.toLowerCase().includes('verify')) {
+          showAlert('login-alert', '<%= t.auth.verify.needVerification %>', 'error');
+          setTimeout(() => {
+            window.location.href = '/verify?email=' + encodeURIComponent(email);
+          }, 800);
+        }
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+        btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i><%= t.auth.login.button %>';
       }
     } catch (error) {
-      showAlert('login-alert', 'An error occurred. Please try again.', 'error');
+      showAlert('login-alert', '<%= t.auth.alerts.genericError %>', 'error');
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+      btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i><%= t.auth.login.button %>';
     }
   });
   
@@ -124,7 +133,7 @@
     const btn = document.getElementById('register-btn');
     
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm mr-2"></span>Creating Account...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm mr-2"></span><%= t.auth.register.creating %>';
     
     try {
       const response = await fetch('/api/customers/register', {
@@ -136,19 +145,23 @@
       const data = await response.json();
       
       if (data.success) {
-        showAlert('register-alert', 'Account created successfully! Redirecting...', 'success');
-        setTimeout(() => window.location.href = '/account', 1000);
+        // Registration succeeded: redirect to separate verification page
+        showAlert('register-alert', '<%= t.auth.register.successRedirect %>', 'success');
+        setTimeout(() => {
+          window.location.href = '/verify?email=' + encodeURIComponent(email);
+        }, 800);
       } else {
         showAlert('register-alert', data.message, 'error');
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Create Account';
+        btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i><%= t.auth.register.button %>';
       }
     } catch (error) {
-      showAlert('register-alert', 'An error occurred. Please try again.', 'error');
+      showAlert('register-alert', '<%= t.auth.alerts.genericError %>', 'error');
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Create Account';
+      btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i><%= t.auth.register.button %>';
     }
   });
+
   
   function showAlert(containerId, message, type) {
     const container = document.getElementById(containerId);

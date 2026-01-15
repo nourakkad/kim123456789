@@ -3,22 +3,52 @@ const router = express.Router();
 const Product = require('../models/Product');
 const Gallery = require('../models/Gallery');
 const Settings = require('../models/Settings');
+const Agent = require('../models/Agent');
+const locales = require('../locales');
 const { customerOptional, protectCustomerView } = require('../middleware/auth');
 const rateLimit = require('express-rate-limit');
 const { check, validationResult } = require('express-validator');
 const contactController = require('../controllers/contactController');
+const paymentController = require('../controllers/paymentController');
 
-// Middleware to load settings for all public pages
+// Middleware to load settings and language + translations for all public pages
 router.use(async (req, res, next) => {
   try {
     const settings = await Settings.getSettings();
     res.locals.settings = settings;
-    next();
+
+    // Determine language: ?lang= overrides cookie, fallback to settings.defaultLanguage or 'en'
+    const supported =
+      (settings.languages && settings.languages.length
+        ? settings.languages
+        : ['en', 'ar']
+      ).map((l) => String(l).toLowerCase());
+
+    let lang = (req.query.lang || req.cookies?.lang || '').toString().toLowerCase();
+    if (!supported.includes(lang)) {
+      lang = String(settings.defaultLanguage || 'en').toLowerCase();
+    }
+
+    // Store language and translation helper
+    res.locals.lang = lang;
+    const localeKey = lang === 'ar' ? 'ar' : 'en';
+    res.locals.t = locales[localeKey] || locales.en;
+
+    // Persist language in cookie (non-httpOnly so frontend could also read if ever needed)
+    if (!req.cookies || req.cookies.lang !== lang) {
+      res.cookie('lang', lang, {
+        httpOnly: false,
+        maxAge: 30 * 24 * 60 * 60 * 1000
+      });
+    }
   } catch (error) {
-    console.error('Error loading settings:', error);
-    res.locals.settings = {};
-    next();
+    console.error('Error loading settings or language:', error);
+    res.locals.settings = res.locals.settings || {};
+    res.locals.lang = 'en';
+    res.locals.t = locales.en;
   }
+
+  next();
 });
 
 // Middleware to optionally load customer
@@ -62,10 +92,21 @@ router.get('/about', (req, res) => {
 });
 
 // Agents page
-router.get('/agents', (req, res) => {
-  res.render('pages/agents', {
-    title: 'Agents'
-  });
+router.get('/agents', async (req, res) => {
+  try {
+    const agents = await Agent.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
+
+    res.render('pages/agents', {
+      title: 'Agents',
+      agents
+    });
+  } catch (error) {
+    console.error('Agents page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading agents'
+    });
+  }
 });
 
 // Services page
@@ -127,13 +168,17 @@ router.get('/products', async (req, res) => {
 // Product detail page
 router.get('/products/:id', async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).select('+imagesData +pdfData');
 
     if (!product || !product.isActive) {
       return res.status(404).render('pages/404', {
         title: 'Product Not Found'
       });
     }
+
+    // Compute counts/flags without exposing raw buffers to the view
+    const imageCount = Array.isArray(product.imagesData) ? product.imagesData.length : 0;
+    const hasPdf = !!(product.pdfData && product.pdfData.data && product.pdfData.data.length);
 
     // Get related products (same category)
     const relatedProducts = await Product.find({
@@ -144,10 +189,16 @@ router.get('/products/:id', async (req, res) => {
     .limit(4)
     .sort({ createdAt: -1 });
 
+    // Remove heavy binary fields before rendering
+    product.imagesData = undefined;
+    product.pdfData = undefined;
+
     res.render('pages/product-detail', { 
       title: product.name,
       product,
-      relatedProducts
+      relatedProducts,
+      imageCount,
+      hasPdf
     });
   } catch (error) {
     console.error('Product detail error:', error);
@@ -221,7 +272,8 @@ router.post(
   [
     check('name').trim().isLength({ min: 2, max: 120 }).withMessage('Invalid name'),
     check('email').isEmail().withMessage('Invalid email').normalizeEmail(),
-    check('message').trim().isLength({ min: 10, max: 5000 }).withMessage('Invalid message'),
+    // Allow shorter quick messages while still preventing empty spam
+    check('message').trim().isLength({ min: 3, max: 5000 }).withMessage('Invalid message'),
     check('subject').optional().trim().isLength({ max: 200 }).withMessage('Subject too long'),
     check('phone').optional().trim().isLength({ max: 50 }).withMessage('Phone too long')
   ],
@@ -252,11 +304,25 @@ router.get('/login', (req, res) => {
   });
 });
 
+// Email verification page
+router.get('/verify', (req, res) => {
+  res.render('pages/verify', {
+    title: 'Verify Email',
+    queryEmail: req.query.email || ''
+  });
+});
+
 // Checkout page
 router.get('/checkout', (req, res) => {
   res.render('pages/checkout', { 
     title: 'Checkout'
   });
+});
+
+// Stripe Checkout success/cancel
+router.get('/checkout/success', paymentController.handleCheckoutSuccess);
+router.get('/checkout/cancel', (req, res) => {
+  res.redirect('/checkout');
 });
 
 // Account page (Protected)

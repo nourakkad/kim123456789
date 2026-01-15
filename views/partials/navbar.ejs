@@ -1,5 +1,7 @@
-<% const __langOptions = (settings && settings.languages && settings.languages.length ? settings.languages : ['EN','FR','AR']); %>
+<% const __langOptions = (settings && settings.languages && settings.languages.length ? settings.languages : ['EN','AR']); %>
 <% const __currentLang = (typeof lang === 'string' && lang.trim()) ? lang.toUpperCase() : (String(__langOptions[0] || 'EN').toUpperCase()); %>
+<% const __isAr = __currentLang === 'AR'; %>
+<% const __siteNameNavbar = __isAr ? (settings.siteNameAr || settings.siteName) : settings.siteName; %>
 <nav class="bg-white shadow-lg sticky top-0 z-50">
   <!-- Main Navigation Bar -->
   <div class="container mx-auto px-4">
@@ -8,52 +10,52 @@
       <div class="flex items-center flex-shrink-0">
         <a href="/" class="flex items-center space-x-2">
           <% if (settings.logo) { %>
-            <img src="<%= settings.logo %>" alt="<%= settings.siteName %>" class="h-10 w-auto">
+            <img src="<%= settings.logo %>" alt="<%= __siteNameNavbar %>" class="h-10 w-auto">
           <% } %>
-          <span class="text-2xl font-bold text-primary"><%= settings.siteName || 'EcommerceKam' %></span>
+          <span class="text-2xl font-bold text-primary"><%= __siteNameNavbar %></span>
         </a>
       </div>
 
       <!-- Desktop Navigation -->
       <div class="hidden lg:flex items-center space-x-6 flex-1">
         <a href="/" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Home' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-home mr-1"></i> Home
+          <i class="fas fa-home mr-1"></i> <%= __isAr ? 'الرئيسية' : 'Home' %>
         </a>
         <!-- Products Dropdown -->
-        <div class="relative group">
+        <div class="relative group products-dropdown">
           <button class="inline-flex items-center text-gray-800 hover:text-primary transition font-medium <%= title === 'Products' ? 'text-primary font-semibold' : '' %>" aria-haspopup="true" aria-expanded="false">
             <i class="fas fa-industry mr-1"></i>
-            <span>Products</span>
+            <span><%= __isAr ? 'المنتجات' : 'Products' %></span>
             <i class="fas fa-chevron-down ml-2 text-xs"></i>
           </button>
-          <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-200 absolute left-0 mt-3 w-72 bg-white shadow-lg rounded-lg border border-gray-100 z-50">
+          <div class="products-menu invisible opacity-0 transition-opacity duration-200 absolute left-0 mt-3 w-72 bg-white shadow-lg rounded-lg border border-gray-100 z-50">
             <div class="py-2">
-              <a href="/products" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">All Products</a>
+              <a href="/products" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'كل المنتجات' : 'All Products' %></a>
               <div class="border-t my-1"></div>
-              <a href="/products?category=Fuel%20Station%20Equipment" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">Fuel Station Equipment</a>
-              <a href="/products?category=LPG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">LPG Station</a>
-              <a href="/products?category=CNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">CNG Station</a>
-              <a href="/products?category=LNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">LNG Station</a>
-              <a href="/products?category=EV%20Chargers" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">EV Chargers</a>
-              <a href="/products?category=Station%20Automation" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">Station Automation</a>
-              <a href="/products?category=AdBlue%20Solutions" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary">AdBlue Solutions</a>
+              <a href="/products?category=Fuel%20Station%20Equipment" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'معدات محطات الوقود' : 'Fuel Station Equipment' %></a>
+              <a href="/products?category=LPG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات غاز البترول المسال (LPG)' : 'LPG Station' %></a>
+              <a href="/products?category=CNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات الغاز الطبيعي المضغوط (CNG)' : 'CNG Station' %></a>
+              <a href="/products?category=LNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات الغاز الطبيعي المسال (LNG)' : 'LNG Station' %></a>
+              <a href="/products?category=EV%20Chargers" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'شواحن السيارات الكهربائية' : 'EV Chargers' %></a>
+              <a href="/products?category=Station%20Automation" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'أتمتة المحطات' : 'Station Automation' %></a>
+              <a href="/products?category=AdBlue%20Solutions" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'حلول AdBlue' : 'AdBlue Solutions' %></a>
             </div>
           </div>
         </div>
         <a href="/services" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Services' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-cogs mr-1"></i> Services
+          <i class="fas fa-cogs mr-1"></i> <%= __isAr ? 'الخدمات' : 'Services' %>
         </a>
         <a href="/gallery" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Gallery' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-images mr-1"></i> Gallery
+          <i class="fas fa-images mr-1"></i> <%= __isAr ? 'المعرض' : 'Gallery' %>
         </a>
         <a href="/about" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'About Us' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-info-circle mr-1"></i> About
+          <i class="fas fa-info-circle mr-1"></i> <%= __isAr ? 'من نحن' : 'About' %>
         </a>
         <a href="/agents" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Agents' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-user-friends mr-1"></i> Agents
+          <i class="fas fa-user-friends mr-1"></i> <%= __isAr ? 'الوكلاء' : 'Agents' %>
         </a>
         <a href="/contact" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Contact Us' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-envelope mr-1"></i> Contact
+          <i class="fas fa-envelope mr-1"></i> <%= __isAr ? 'اتصل بنا' : 'Contact' %>
         </a>
         <a href="/cart" class="relative text-gray-800 hover:text-primary transition <%= title === 'Shopping Cart' ? 'text-primary font-semibold' : '' %>">
           <i class="fas fa-shopping-cart text-xl"></i>
@@ -72,13 +74,13 @@
 
       <!-- Desktop Actions -->
       <div class="hidden lg:flex items-center gap-5">
-        <div class="relative group">
+        <div class="relative group lang-dropdown">
           <button class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition">
             <i class="fas fa-globe text-primary"></i>
             <span><%= __currentLang %></span>
             <i class="fas fa-chevron-down text-xs"></i>
           </button>
-          <div class="absolute right-0 mt-2 w-32 bg-white border border-gray-100 rounded-xl shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition">
+          <div class="lang-menu absolute right-0 mt-2 w-32 bg-white border border-gray-100 rounded-xl shadow-lg invisible opacity-0 transition">
             <% __langOptions.forEach(function(code){ const __upper = String(code).toUpperCase(); const __lower = String(code).toLowerCase(); %>
               <a href="?lang=<%= __lower %>"
                  class="block px-4 py-2 text-sm transition hover:bg-gray-50 <%= __currentLang === __upper ? 'text-primary font-semibold' : 'text-gray-700' %>">
@@ -92,7 +94,7 @@
             <input
               type="text"
               name="search"
-              placeholder="Search products..."
+              placeholder="<%= __isAr ? 'ابحث عن المنتجات...' : 'Search products...' %>"
               class="w-48 px-4 py-2 pr-10 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition text-sm"
               aria-label="Search products"
             >
@@ -120,7 +122,7 @@
         <input
           type="text"
           name="search"
-          placeholder="Search products..."
+          placeholder="<%= __isAr ? 'ابحث عن المنتجات...' : 'Search products...' %>"
           class="flex-1 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
           aria-label="Search products"
         >
@@ -139,45 +141,45 @@
     <div id="mobile-menu" class="hidden lg:hidden pb-4">
       <div class="flex flex-col space-y-3">
         <a href="/" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Home' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-home mr-2"></i> Home
+          <i class="fas fa-home mr-2"></i> <%= __isAr ? 'الرئيسية' : 'Home' %>
         </a>
         <!-- Mobile Products Collapsible -->
         <div>
           <button id="mobile-products-toggle" class="w-full text-left text-gray-800 hover:text-primary transition py-2 flex items-center justify-between font-medium">
-            <span><i class="fas fa-industry mr-2"></i> Products</span>
+            <span><i class="fas fa-industry mr-2"></i> <%= __isAr ? 'المنتجات' : 'Products' %></span>
             <i class="fas fa-chevron-down text-xs"></i>
           </button>
           <div id="mobile-products-menu" class="hidden pl-6 pb-2">
-            <a href="/products" class="block text-gray-800 hover:text-primary transition py-2">All Products</a>
-            <a href="/products?category=Fuel%20Station%20Equipment" class="block text-gray-800 hover:text-primary transition py-2">Fuel Station Equipment</a>
-            <a href="/products?category=LPG%20Station" class="block text-gray-800 hover:text-primary transition py-2">LPG Station</a>
-            <a href="/products?category=CNG%20Station" class="block text-gray-800 hover:text-primary transition py-2">CNG Station</a>
-            <a href="/products?category=LNG%20Station" class="block text-gray-800 hover:text-primary transition py-2">LNG Station</a>
-            <a href="/products?category=EV%20Chargers" class="block text-gray-800 hover:text-primary transition py-2">EV Chargers</a>
-            <a href="/products?category=Station%20Automation" class="block text-gray-800 hover:text-primary transition py-2">Station Automation</a>
-            <a href="/products?category=AdBlue%20Solutions" class="block text-gray-800 hover:text-primary transition py-2">AdBlue Solutions</a>
+            <a href="/products" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'كل المنتجات' : 'All Products' %></a>
+            <a href="/products?category=Fuel%20Station%20Equipment" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'معدات محطات الوقود' : 'Fuel Station Equipment' %></a>
+            <a href="/products?category=LPG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات غاز البترول المسال (LPG)' : 'LPG Station' %></a>
+            <a href="/products?category=CNG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات الغاز الطبيعي المضغوط (CNG)' : 'CNG Station' %></a>
+            <a href="/products?category=LNG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات الغاز الطبيعي المسال (LNG)' : 'LNG Station' %></a>
+            <a href="/products?category=EV%20Chargers" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'شواحن السيارات الكهربائية' : 'EV Chargers' %></a>
+            <a href="/products?category=Station%20Automation" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'أتمتة المحطات' : 'Station Automation' %></a>
+            <a href="/products?category=AdBlue%20Solutions" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'حلول AdBlue' : 'AdBlue Solutions' %></a>
           </div>
         </div>
         <a href="/services" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Services' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-cogs mr-2"></i> Services
+          <i class="fas fa-cogs mr-2"></i> <%= __isAr ? 'الخدمات' : 'Services' %>
         </a>
         <a href="/gallery" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Gallery' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-images mr-2"></i> Gallery
+          <i class="fas fa-images mr-2"></i> <%= __isAr ? 'المعرض' : 'Gallery' %>
         </a>
         <a href="/about" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'About Us' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-info-circle mr-2"></i> About
+          <i class="fas fa-info-circle mr-2"></i> <%= __isAr ? 'من نحن' : 'About' %>
         </a>
         <a href="/agents" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Agents' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-user-friends mr-2"></i> Agents
+          <i class="fas fa-user-friends mr-2"></i> <%= __isAr ? 'الوكلاء' : 'Agents' %>
         </a>
         <a href="/contact" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Contact Us' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-envelope mr-2"></i> Contact
+          <i class="fas fa-envelope mr-2"></i> <%= __isAr ? 'اتصل بنا' : 'Contact' %>
         </a>
         <a href="/cart" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Shopping Cart' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-shopping-cart mr-2"></i> Cart (<span id="cart-count-mobile">0</span>)
+          <i class="fas fa-shopping-cart mr-2"></i> <%= __isAr ? 'السلة' : 'Cart' %> (<span id="cart-count-mobile">0</span>)
         </a>
         <div class="border-t pt-3 mt-2">
-          <p class="text-xs uppercase text-gray-500 mb-2 tracking-wide">Languages</p>
+          <p class="text-xs uppercase text-gray-500 mb-2 tracking-wide"><%= __isAr ? 'اللغة' : 'Languages' %></p>
           <div class="flex flex-wrap gap-2">
             <% __langOptions.forEach(function(code){ const __upper = String(code).toUpperCase(); const __lower = String(code).toLowerCase(); %>
               <a href="?lang=<%= __lower %>"
@@ -215,5 +217,35 @@
       mobileProductsMenu.classList.toggle('hidden');
     });
   }
+
+  // Delayed hover dropdowns for desktop (Products + Language)
+  function setupDelayedDropdown(containerSelector, menuSelector, delayMs) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+    const menu = container.querySelector(menuSelector);
+    if (!menu) return;
+
+    let hideTimeout;
+
+    function showMenu() {
+      if (hideTimeout) clearTimeout(hideTimeout);
+      menu.classList.remove('invisible', 'opacity-0');
+      menu.classList.add('visible', 'opacity-100');
+    }
+
+    function hideMenu() {
+      hideTimeout = setTimeout(function() {
+        menu.classList.add('invisible', 'opacity-0');
+        menu.classList.remove('visible', 'opacity-100');
+      }, delayMs);
+    }
+
+    container.addEventListener('mouseenter', showMenu);
+    container.addEventListener('mouseleave', hideMenu);
+  }
+
+  // Apply ~250ms delay before auto-closing
+  setupDelayedDropdown('.products-dropdown', '.products-menu', 250);
+  setupDelayedDropdown('.lang-dropdown', '.lang-menu', 250);
 </script>
 

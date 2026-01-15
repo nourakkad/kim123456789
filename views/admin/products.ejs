@@ -23,9 +23,14 @@
               <h2 class="page-title">Manage Products</h2>
             </div>
             <div class="col-auto">
-              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal" onclick="openCreateModal()">
-                <i class="ti ti-plus me-1"></i> Add Product
-              </button>
+              <div class="btn-list">
+                <button class="btn btn-outline-secondary" type="button" onclick="exportProductsCsv()">
+                  <i class="ti ti-file-spreadsheet me-1"></i> Export Excel
+                </button>
+                <button class="btn btn-primary" type="button" onclick="openCreateModal()">
+                  <i class="ti ti-plus me-1"></i> Add Product
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -59,15 +64,26 @@
         <form id="productForm" enctype="multipart/form-data">
           <div class="modal-body">
             <input type="hidden" id="productId">
+            <input type="hidden" id="existingImages">
             
             <div class="mb-3">
-              <label class="form-label required">Product Name</label>
+              <label class="form-label required">Product Name (EN)</label>
               <input type="text" class="form-control" id="name" required>
             </div>
 
             <div class="mb-3">
-              <label class="form-label required">Description</label>
+              <label class="form-label">Product Name (AR)</label>
+              <input type="text" class="form-control" id="nameAr">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label required">Description (EN)</label>
               <textarea class="form-control" id="description" rows="3" required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description (AR)</label>
+              <textarea class="form-control" id="descriptionAr" rows="3"></textarea>
             </div>
 
             <div class="row">
@@ -80,6 +96,13 @@
                 <select class="form-select" id="category" required>
                   <option value="">Select Category</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Discount (%)</label>
+                <input type="number" class="form-control" id="discountPercent" min="0" max="100" step="1" placeholder="0">
               </div>
             </div>
 
@@ -98,9 +121,15 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label required">Product Image</label>
-              <input type="file" class="form-control" id="image" accept="image/*">
-              <div id="currentImage" class="mt-2"></div>
+              <label class="form-label required">Product Images (up to 3)</label>
+              <input type="file" class="form-control" id="images" accept="image/*" multiple>
+              <div id="currentImages" class="mt-2 d-flex gap-2 flex-wrap"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Product PDF (optional)</label>
+              <input type="file" class="form-control" id="pdf" accept="application/pdf">
+              <div id="currentPdf" class="mt-2"></div>
             </div>
           </div>
           <div class="modal-footer">
@@ -132,12 +161,8 @@
       const el = document.getElementById('productModal');
       try {
         if (window.bootstrap && el) {
-          const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
-          inst.hide();
-        } else if (el) {
-          el.classList.remove('show');
-          document.body.classList.remove('modal-open');
-          document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+          const inst = window.bootstrap.Modal.getInstance(el);
+          if (inst) inst.hide();
         }
       } catch (e) {
         console.error('Error hiding product modal:', e);
@@ -204,7 +229,7 @@
       products.forEach(product => {
         html += `
           <tr>
-            <td><img src="${product.imageUrl}" alt="${product.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';"></td>
+            <td><img src="/api/products/${product._id}/image/0" alt="${product.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;" onerror="this.onerror=null;this.src='/uploads/logo.png';"></td>
             <td><strong>${product.name}</strong></td>
             <td>$${product.price.toFixed(2)}</td>
             <td><span class="badge bg-blue">${product.category}</span></td>
@@ -225,13 +250,33 @@
       container.innerHTML = html;
     }
 
+    function exportProductsCsv() {
+      window.location.href = '/api/products/export/csv';
+    }
+
     function openCreateModal() {
       editMode = false;
       document.getElementById('modalTitle').textContent = 'Add Product';
       document.getElementById('productForm').reset();
       document.getElementById('productId').value = '';
-      document.getElementById('currentImage').innerHTML = '';
-      document.getElementById('image').required = true;
+      document.getElementById('currentImages').innerHTML = '';
+      document.getElementById('existingImages').value = '';
+      document.getElementById('images').required = true;
+      const currentPdf = document.getElementById('currentPdf');
+      if (currentPdf) currentPdf.innerHTML = '';
+      const pdfInput = document.getElementById('pdf');
+      if (pdfInput) pdfInput.value = '';
+
+      try {
+        if (modal) {
+          modal.show();
+        } else if (window.bootstrap && document.getElementById('productModal')) {
+          const inst = new window.bootstrap.Modal(document.getElementById('productModal'));
+          inst.show();
+        }
+      } catch (e) {
+        console.error('Error showing product modal:', e);
+      }
     }
 
     async function editProduct(id) {
@@ -246,14 +291,44 @@
           editMode = true;
           document.getElementById('modalTitle').textContent = 'Edit Product';
           document.getElementById('productId').value = product._id;
-          document.getElementById('name').value = product.name;
-          document.getElementById('description').value = product.description;
+          document.getElementById('name').value = product.name || '';
+          document.getElementById('nameAr').value = product.nameAr || '';
+          document.getElementById('description').value = product.description || '';
+          document.getElementById('descriptionAr').value = product.descriptionAr || '';
           document.getElementById('price').value = product.price;
           document.getElementById('category').value = product.category;
           document.getElementById('stock').value = product.stock;
+          document.getElementById('discountPercent').value = product.discountPercent || 0;
           document.getElementById('featured').checked = product.featured;
-          document.getElementById('image').required = false;
-          document.getElementById('currentImage').innerHTML = `<img src="${product.imageUrl}" alt="Current" style="max-width: 200px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">`;
+          document.getElementById('images').required = false;
+
+          const currentImagesDiv = document.getElementById('currentImages');
+          const images = (product.images && product.images.length)
+            ? product.images
+            : (product.imageUrl ? [product.imageUrl] : []);
+          if (images.length) {
+            currentImagesDiv.innerHTML = images.map(url => `
+              <div class="position-relative d-inline-block current-image-item" data-url="${url}">
+                <img src="${url}" alt="Current" style="max-width: 80px; max-height: 80px; object-fit: cover; border-radius: 4px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">
+                <button type="button" class="btn-close position-absolute top-0 end-0 bg-white rounded-circle p-1 image-remove-btn" aria-label="Remove"></button>
+              </div>
+            `).join('');
+          } else {
+            currentImagesDiv.innerHTML = '';
+          }
+
+          document.getElementById('existingImages').value = images.join(',');
+          attachImageRemoveHandlers();
+
+          // PDF info (if any) - we don't know from JSON, but provide a generic link to test
+          const currentPdf = document.getElementById('currentPdf');
+          if (currentPdf) {
+            currentPdf.innerHTML = `
+              <a href="/api/products/${product._id}/pdf" target="_blank" class="btn btn-outline-secondary btn-sm">
+                View current PDF (if exists)
+              </a>
+            `;
+          }
           
           if (modal) {
             modal.show();
@@ -270,15 +345,26 @@
 
       const formData = new FormData();
       formData.append('name', document.getElementById('name').value);
+      formData.append('nameAr', document.getElementById('nameAr').value);
       formData.append('description', document.getElementById('description').value);
+      formData.append('descriptionAr', document.getElementById('descriptionAr').value);
       formData.append('price', document.getElementById('price').value);
       formData.append('category', document.getElementById('category').value);
       formData.append('stock', document.getElementById('stock').value);
       formData.append('featured', document.getElementById('featured').checked);
+      formData.append('discountPercent', document.getElementById('discountPercent').value);
+      formData.append('existingImages', document.getElementById('existingImages').value);
 
-      const imageFile = document.getElementById('image').files[0];
-      if (imageFile) {
-        formData.append('image', imageFile);
+      const imagesInput = document.getElementById('images');
+      if (imagesInput && imagesInput.files && imagesInput.files.length) {
+        Array.from(imagesInput.files).slice(0, 3).forEach(file => {
+          formData.append('images', file);
+        });
+      }
+
+      const pdfInput = document.getElementById('pdf');
+      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+        formData.append('pdf', pdfInput.files[0]);
       }
 
       const submitBtn = document.getElementById('submitBtn');
@@ -342,6 +428,26 @@
         fetch('/api/auth/logout', { method: 'POST' })
           .then(() => window.location.href = '/admin/login');
       }
+    }
+
+    function attachImageRemoveHandlers() {
+      const container = document.getElementById('currentImages');
+      if (!container) return;
+
+      container.querySelectorAll('.image-remove-btn').forEach(btn => {
+        btn.onclick = function () {
+          const item = this.closest('.current-image-item');
+          if (!item) return;
+
+          item.remove();
+
+          const remaining = Array.from(container.querySelectorAll('.current-image-item'))
+            .map(el => el.getAttribute('data-url'))
+            .filter(Boolean);
+
+          document.getElementById('existingImages').value = remaining.join(',');
+        };
+      });
     }
   </script>
 </body>

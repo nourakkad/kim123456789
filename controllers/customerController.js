@@ -1,10 +1,55 @@
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
 const Customer = require('../models/Customer');
 
 // Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign({ id, type: 'customer' }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '30d'
+  });
+};
+
+// Generate a 6-digit verification code
+const generateVerificationCode = () => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
+// Send verification email to customer
+const sendVerificationEmail = async (customer) => {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
+    console.warn('SMTP not configured; skipping customer verification email');
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587', 10),
+    secure: String(process.env.SMTP_SECURE || 'false') === 'true',
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS
+    }
+  });
+
+  const fromEmail = process.env.SMTP_FROM || 'info@kma-sy.com';
+
+  const subject = 'Verify your email address';
+  const text = [
+    `Hello ${customer.firstName || ''},`,
+    '',
+    'Thank you for creating an account.',
+    `Your email verification code is: ${customer.verificationCode}`,
+    '',
+    'This code is valid for 1 hour.',
+    '',
+    'If you did not create this account, you can ignore this email.'
+  ].join('\n');
+
+  await transporter.sendMail({
+    from: fromEmail,
+    to: customer.email,
+    subject,
+    text
   });
 };
 
@@ -24,7 +69,7 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Create customer
+    // Create customer baseline
     const customer = await Customer.create({
       firstName,
       lastName,
@@ -32,6 +77,18 @@ exports.register = async (req, res) => {
       password,
       phone
     });
+
+    // Generate verification code valid for 1 hour
+    customer.verificationCode = generateVerificationCode();
+    customer.verificationExpires = new Date(Date.now() + 60 * 60 * 1000);
+    await customer.save();
+
+    // Fire and forget email (errors are logged but don't block registration)
+    try {
+      await sendVerificationEmail(customer);
+    } catch (mailErr) {
+      console.warn('Customer verification email failed:', mailErr.message);
+    }
 
     // Create token
     const token = generateToken(customer._id);
@@ -45,7 +102,7 @@ exports.register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Registration successful',
+      message: 'Registration successful. Please check your email for a verification code.',
       token,
       customer: {
         id: customer._id,
@@ -59,6 +116,142 @@ exports.register = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error during registration',
+      error: error.message
+    });
+  }
+};
+
+// @desc    Verify customer email with code
+// @route   POST /api/customers/verify-email
+// @access  Public
+exports.verifyEmail = async (req, res) => {
+  try {
+    const { email, code } = req.body || {};
+
+    if (!email || !code) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and verification code are required'
+      });
+    }
+
+    const customer = await Customer.findOne({ email: email.toLowerCase() });
+
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Account not found'
+      });
+    }
+
+    if (customer.emailVerified) {
+      return res.status(200).json({
+        success: true,
+        message: 'Email already verified'
+      });
+    }
+
+    if (!customer.verificationCode || !customer.verificationExpires) {
+      return res.status(400).json({
+        success: false,
+        message: 'No verification code found. Please request a new one.'
+      });
+    }
+
+    if (customer.verificationExpires < new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Verification code has expired. Please request a new one.'
+      });
+    }
+
+    if (customer.verificationCode !== code.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code'
+      });
+    }
+
+    customer.emailVerified = true;
+    customer.verificationCode = undefined;
+    customer.verificationExpires = undefined;
+    await customer.save();
+
+    // Auto-login: generate token and set cookie
+    const token = generateToken(customer._id);
+    res.cookie('customerToken', token, {
+      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production'
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Email verified successfully',
+      token
+    });
+  } catch (error) {
+    console.error('Email verification error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error verifying email',
+      error: error.message
+    });
+  }
+};
+
+// ============ ADMIN FUNCTIONS ============
+
+// @desc    Get all customers (Admin)
+// @route   GET /api/customers/admin/list
+// @access  Private (Admin/AdminPro)
+exports.getAllCustomersAdmin = async (req, res) => {
+  try {
+    const customers = await Customer.find({})
+      .sort({ createdAt: -1 })
+      .select('firstName lastName email phone emailVerified isActive createdAt lastLogin');
+
+    return res.status(200).json({
+      success: true,
+      count: customers.length,
+      data: customers
+    });
+  } catch (error) {
+    console.error('Get customers (admin) error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error fetching customers',
+      error: error.message
+    });
+  }
+};
+
+// @desc    Delete customer (Admin)
+// @route   DELETE /api/customers/admin/:id
+// @access  Private (Admin/AdminPro)
+exports.deleteCustomerAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const customer = await Customer.findById(id);
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Customer not found'
+      });
+    }
+
+    await Customer.deleteOne({ _id: id });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Customer deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete customer (admin) error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error deleting customer',
       error: error.message
     });
   }
@@ -93,6 +286,14 @@ exports.login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: 'Account is inactive'
+      });
+    }
+
+    // Block login until email is verified
+    if (!customer.emailVerified) {
+      return res.status(401).json({
+        success: false,
+        message: 'Please verify your email before logging in.'
       });
     }
 

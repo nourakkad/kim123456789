@@ -31,10 +31,14 @@ exports.updateSettings = async (req, res) => {
     // Update fields
     const allowedFields = [
       'siteName', 'siteDescription', 'siteKeywords', 'logo', 'favicon',
+      'siteNameAr', 'siteDescriptionAr', 'siteKeywordsAr',
       'email', 'phone', 'address', 'facebook', 'twitter', 'instagram',
-      'linkedin', 'youtube', 'businessHours', 'metaTitle', 'metaDescription',
+      'linkedin', 'youtube', 'businessHours',
+      'addressAr', 'businessHoursAr',
+      'heroHeading', 'heroSubheading', 'heroHeadingAr', 'heroSubheadingAr',
+      'metaTitle', 'metaDescription',
       'enableGallery', 'enableProducts', 'enableContact',
-      'maintenanceMode', 'maintenanceMessage'
+      'maintenanceMode', 'maintenanceMessage', 'maintenanceMessageAr'
     ];
 
     allowedFields.forEach(field => {

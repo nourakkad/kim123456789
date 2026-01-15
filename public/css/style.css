@@ -5,6 +5,29 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Ensure in-page anchor scrolling accounts for sticky navbar height */
+section[id] {
+  scroll-margin-top: 5rem; /* adjust if navbar height changes */
+}
+
+@media (max-width: 768px) {
+  section[id] {
+    scroll-margin-top: 4.25rem;
+  }
+}
+
+/* Basic responsive media defaults */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+video,
+model-viewer,
+iframe {
+  max-width: 100%;
+}
+
 /* ===== ROOT VARIABLES FOR EASY THEMING ===== */
 :root {
   --primary: #A81F24;
@@ -274,6 +297,20 @@ html {
 @keyframes pulseDot {
   0%, 100% { transform: translateY(-50%) scale(1); opacity: 1; }
   50% { transform: translateY(-50%) scale(1.5); opacity: 0.5; }
+}
+
+/* ===== RTL SUPPORT FOR ARABIC ===== */
+html.rtl {
+  direction: rtl;
+}
+
+html.rtl body.rtl-body {
+  text-align: right;
+}
+
+/* Keep explicitly centered content centered in RTL */
+html.rtl body.rtl-body .text-center {
+  text-align: center;
 }
 
 /* ===== BORDER GRADIENT ANIMATION ===== */
@@ -607,6 +644,21 @@ html {
 .cert-item.cert-center .cert-card {
   box-shadow: 0 25px 45px rgba(0, 0, 0, 0.18);
   transform: translateY(-8px);
+}
+
+/* Make certificate section more flexible on small screens */
+@media (max-width: 768px) {
+  .cert-viewport {
+    min-height: auto;
+  }
+  .cert-item .cert-image-wrap {
+    height: auto;
+    padding: 1rem;
+  }
+  .cert-item img.cert-image {
+    max-height: 320px;
+    width: 100%;
+  }
 }
 
 /* Carousel arrows */

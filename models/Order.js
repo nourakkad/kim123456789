@@ -3,7 +3,6 @@ const mongoose = require('mongoose');
 const orderSchema = new mongoose.Schema({
   orderNumber: {
     type: String,
-    required: true,
     unique: true
   },
   customer: {
@@ -39,23 +38,22 @@ const orderSchema = new mongoose.Schema({
       type: String,
       required: true
     },
-    addressLine2: String,
+    addressLine2: {
+      type: String
+    },
     city: {
       type: String,
       required: true
     },
     state: {
-      type: String,
-      required: true
+      type: String
     },
     zipCode: {
-      type: String,
-      required: true
+      type: String
     },
     country: {
       type: String,
-      required: true,
-      default: 'USA'
+      default: ''
     }
   },
   paymentMethod: {

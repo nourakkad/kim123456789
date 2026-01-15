@@ -1,12 +1,13 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
 
 <!-- Page Header -->
 <section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
   <div class="container mx-auto px-4">
     <div class="text-center">
-      <h1 class="text-5xl font-bold mb-4">Shopping Cart</h1>
-      <p class="text-xl">Review your items before checkout</p>
+      <h1 class="text-5xl font-bold mb-4"><%= t.cartPage.header.title %></h1>
+      <p class="text-xl"><%= t.cartPage.header.subtitle %></p>
     </div>
   </div>
 </section>
@@ -32,11 +33,11 @@
       container.innerHTML = `
         <div class="text-center py-16">
           <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
-          <h3 class="text-2xl font-bold text-gray-600 mb-2">Your cart is empty</h3>
-          <p class="text-gray-500 mb-6">Start shopping to add items to your cart</p>
+          <h3 class="text-2xl font-bold text-gray-600 mb-2"><%= t.cartPage.empty.title %></h3>
+          <p class="text-gray-500 mb-6"><%= t.cartPage.empty.body %></p>
           <a href="/products" class="inline-block bg-primary text-white px-8 py-3 rounded-lg hover:bg-blue-600 transition">
             <i class="fas fa-shopping-bag mr-2"></i>
-            Browse Products
+            <%= t.cartPage.empty.browseProducts %>
           </a>
         </div>
       `;
@@ -47,7 +48,7 @@
     
     // Cart items
     html += '<div class="lg:col-span-2"><div class="bg-white rounded-lg shadow-lg p-6">';
-    html += '<h2 class="text-2xl font-bold text-gray-800 mb-6">Cart Items</h2>';
+    html += '<h2 class="text-2xl font-bold text-gray-800 mb-6"><%= t.cartPage.items.title %></h2>';
     
     items.forEach(item => {
       html += `
@@ -87,40 +88,40 @@
     html += `
       <div class="lg:col-span-1">
         <div class="bg-white rounded-lg shadow-lg p-6 sticky top-4">
-          <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Summary</h2>
+          <h2 class="text-2xl font-bold text-gray-800 mb-6"><%= t.cartPage.summary.title %></h2>
           
           <div class="space-y-3 mb-6">
             <div class="flex justify-between">
-              <span class="text-gray-600">Subtotal</span>
+              <span class="text-gray-600"><%= t.cartPage.summary.subtotal %></span>
               <span class="font-semibold">$${total.toFixed(2)}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-600">Tax (10%)</span>
+              <span class="text-gray-600"><%= t.cartPage.summary.tax %></span>
               <span class="font-semibold">$${tax.toFixed(2)}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-600">Shipping</span>
+              <span class="text-gray-600"><%= t.cartPage.summary.shipping %></span>
               <span class="font-semibold">$${shipping.toFixed(2)}</span>
             </div>
             <div class="border-t border-gray-200 pt-3 flex justify-between text-lg">
-              <span class="font-bold text-gray-800">Total</span>
+              <span class="font-bold text-gray-800"><%= t.cartPage.summary.total %></span>
               <span class="font-bold text-primary">$${grandTotal.toFixed(2)}</span>
             </div>
           </div>
           
           <a href="/checkout" class="block w-full bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition mb-3 text-center">
             <i class="fas fa-lock mr-2"></i>
-            Proceed to Checkout
+            <%= t.cartPage.summary.proceed %>
           </a>
           
           <a href="/products" class="block text-center text-primary hover:underline">
             <i class="fas fa-arrow-left mr-1"></i>
-            Continue Shopping
+            <%= t.cartPage.summary.continue %>
           </a>
           
           <button onclick="clearCartConfirm()" class="w-full mt-4 text-red-500 hover:text-red-700 text-sm">
             <i class="fas fa-trash mr-1"></i>
-            Clear Cart
+            <%= t.cartPage.summary.clear %>
           </button>
         </div>
       </div>
@@ -136,14 +137,14 @@
   }
   
   function removeFromCart(productId) {
-    if (confirm('Remove this item from cart?')) {
+    if (confirm('<%= t.cartPage.confirm.removeItem %>')) {
       shoppingCart.removeItem(productId);
       loadCartPage();
     }
   }
   
   function clearCartConfirm() {
-    if (confirm('Are you sure you want to clear your cart?')) {
+    if (confirm('<%= t.cartPage.confirm.clearCart %>')) {
       shoppingCart.clearCart();
       loadCartPage();
     }

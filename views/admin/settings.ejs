@@ -35,23 +35,58 @@
                 <h3 class="card-title">Site Information</h3>
                 <div class="row">
                   <div class="col-md-6 mb-3">
-                    <label class="form-label">Site Name</label>
+                    <label class="form-label">Site Name (EN)</label>
                     <input type="text" class="form-control" id="siteName" value="<%= settings.siteName %>">
                   </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Site Name (AR)</label>
+                    <input type="text" class="form-control" id="siteNameAr" value="<%= settings.siteNameAr || '' %>">
+                  </div>
+                </div>
+
+                <div class="row">
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" class="form-control" id="email" value="<%= settings.email %>">
                   </div>
                 </div>
 
-                <div class="mb-3">
-                  <label class="form-label">Site Description</label>
-                  <textarea class="form-control" id="siteDescription" rows="2"><%= settings.siteDescription %></textarea>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Site Description (EN)</label>
+                    <textarea class="form-control" id="siteDescription" rows="2"><%= settings.siteDescription %></textarea>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Site Description (AR)</label>
+                    <textarea class="form-control" id="siteDescriptionAr" rows="2"><%= settings.siteDescriptionAr || '' %></textarea>
+                  </div>
                 </div>
 
-                <div class="mb-3">
-                  <label class="form-label">Keywords (comma-separated)</label>
-                  <input type="text" class="form-control" id="siteKeywords" value="<%= settings.siteKeywords %>">
+                <!-- Homepage Hero -->
+                <hr class="my-4">
+                <h3 class="card-title">Homepage Hero</h3>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Hero Heading (EN)</label>
+                    <input type="text" class="form-control" id="heroHeading" value="<%= settings.heroHeading || '' %>">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Hero Heading (AR)</label>
+                    <input type="text" class="form-control" id="heroHeadingAr" value="<%= settings.heroHeadingAr || '' %>">
+                  </div>
+                </div>
+
+             
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Keywords (EN, comma-separated)</label>
+                    <input type="text" class="form-control" id="siteKeywords" value="<%= settings.siteKeywords %>">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Keywords (AR, comma-separated)</label>
+                    <input type="text" class="form-control" id="siteKeywordsAr" value="<%= settings.siteKeywordsAr || '' %>">
+                  </div>
                 </div>
 
                 <hr class="my-4">
@@ -59,19 +94,29 @@
                 <!-- Contact Information -->
                 <h3 class="card-title">Contact Information</h3>
                 <div class="row">
-                  <div class="col-md-6 mb-3">
+                  <div class="col-md-4 mb-3">
                     <label class="form-label">Phone</label>
                     <input type="text" class="form-control" id="phone" value="<%= settings.phone %>">
                   </div>
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">Business Hours</label>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Business Hours (EN)</label>
                     <input type="text" class="form-control" id="businessHours" value="<%= settings.businessHours %>">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Business Hours (AR)</label>
+                    <input type="text" class="form-control" id="businessHoursAr" value="<%= settings.businessHoursAr || '' %>">
                   </div>
                 </div>
 
-                <div class="mb-3">
-                  <label class="form-label">Address</label>
-                  <textarea class="form-control" id="address" rows="2"><%= settings.address %></textarea>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Address (EN)</label>
+                    <textarea class="form-control" id="address" rows="2"><%= settings.address %></textarea>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Address (AR)</label>
+                    <textarea class="form-control" id="addressAr" rows="2"><%= settings.addressAr || '' %></textarea>
+                  </div>
                 </div>
 
                 <hr class="my-4">
@@ -130,9 +175,15 @@
                     <label class="form-check-label" for="maintenanceMode">Enable Maintenance Mode</label>
                   </div>
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">Maintenance Message</label>
-                  <textarea class="form-control" id="maintenanceMessage" rows="2"><%= settings.maintenanceMessage %></textarea>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Maintenance Message (EN)</label>
+                    <textarea class="form-control" id="maintenanceMessage" rows="2"><%= settings.maintenanceMessage %></textarea>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Maintenance Message (AR)</label>
+                    <textarea class="form-control" id="maintenanceMessageAr" rows="2"><%= settings.maintenanceMessageAr || '' %></textarea>
+                  </div>
                 </div>
 
                 <div class="mt-4">
@@ -158,12 +209,19 @@
 
       const settings = {
         siteName: document.getElementById('siteName').value,
+        siteNameAr: document.getElementById('siteNameAr').value,
         siteDescription: document.getElementById('siteDescription').value,
+        siteDescriptionAr: document.getElementById('siteDescriptionAr').value,
         siteKeywords: document.getElementById('siteKeywords').value,
+        siteKeywordsAr: document.getElementById('siteKeywordsAr').value,
+        heroHeading: document.getElementById('heroHeading').value,
+        heroHeadingAr: document.getElementById('heroHeadingAr').value,
         email: document.getElementById('email').value,
         phone: document.getElementById('phone').value,
         address: document.getElementById('address').value,
+        addressAr: document.getElementById('addressAr').value,
         businessHours: document.getElementById('businessHours').value,
+        businessHoursAr: document.getElementById('businessHoursAr').value,
         facebook: document.getElementById('facebook').value,
         twitter: document.getElementById('twitter').value,
         instagram: document.getElementById('instagram').value,
@@ -173,7 +231,8 @@
         enableGallery: document.getElementById('enableGallery').checked,
         enableContact: document.getElementById('enableContact').checked,
         maintenanceMode: document.getElementById('maintenanceMode').checked,
-        maintenanceMessage: document.getElementById('maintenanceMessage').value
+        maintenanceMessage: document.getElementById('maintenanceMessage').value,
+        maintenanceMessageAr: document.getElementById('maintenanceMessageAr').value
       };
 
       const submitBtn = document.getElementById('submitBtn');

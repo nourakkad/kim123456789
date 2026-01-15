@@ -23,7 +23,7 @@
               <h2 class="page-title">Manage Gallery</h2>
             </div>
             <div class="col-auto">
-              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#galleryModal" onclick="openCreateModal()">
+              <button class="btn btn-primary" type="button" onclick="openCreateModal()">
                 <i class="ti ti-plus me-1"></i> Add Gallery Item
               </button>
             </div>
@@ -124,12 +124,8 @@
       const el = document.getElementById('galleryModal');
       try {
         if (window.bootstrap && el) {
-          const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
-          inst.hide();
-        } else if (el) {
-          el.classList.remove('show');
-          document.body.classList.remove('modal-open');
-          document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+          const inst = window.bootstrap.Modal.getInstance(el);
+          if (inst) inst.hide();
         }
       } catch (e) {
         console.error('Error hiding gallery modal:', e);
@@ -203,6 +199,17 @@
       document.getElementById('currentImage').innerHTML = '';
       document.getElementById('image').required = true;
       document.getElementById('category').value = 'General';
+
+      try {
+        if (modal) {
+          modal.show();
+        } else if (window.bootstrap && document.getElementById('galleryModal')) {
+          const inst = new window.bootstrap.Modal(document.getElementById('galleryModal'));
+          inst.show();
+        }
+      } catch (e) {
+        console.error('Error showing gallery modal:', e);
+      }
     }
 
     async function editGallery(id) {

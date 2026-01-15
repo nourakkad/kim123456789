@@ -12,9 +12,22 @@ const settingsSchema = new mongoose.Schema({
     default: 'Your trusted online store',
     trim: true
   },
+  // Arabic versions of site info
+  siteNameAr: {
+    type: String,
+    trim: true
+  },
+  siteDescriptionAr: {
+    type: String,
+    trim: true
+  },
   siteKeywords: {
     type: String,
     default: 'ecommerce, shop, online store',
+    trim: true
+  },
+  siteKeywordsAr: {
+    type: String,
     trim: true
   },
   logo: {
@@ -39,6 +52,10 @@ const settingsSchema = new mongoose.Schema({
     type: String,
     default: '123 Main Street, City, Country'
   },
+  addressAr: {
+    type: String,
+    trim: true
+  },
   
   // Social Media
   facebook: String,
@@ -51,6 +68,10 @@ const settingsSchema = new mongoose.Schema({
   businessHours: {
     type: String,
     default: 'Mon-Fri: 9:00 AM - 6:00 PM'
+  },
+  businessHoursAr: {
+    type: String,
+    trim: true
   },
   
   // SEO Settings
@@ -69,6 +90,14 @@ const settingsSchema = new mongoose.Schema({
   heroSubheading: {
     type: String,
     default: ''
+  },
+  heroHeadingAr: {
+    type: String,
+    trim: true
+  },
+  heroSubheadingAr: {
+    type: String,
+    trim: true
   },
   
   // Features
@@ -93,6 +122,10 @@ const settingsSchema = new mongoose.Schema({
   maintenanceMessage: {
     type: String,
     default: 'Site is under maintenance. Please check back later.'
+  },
+  maintenanceMessageAr: {
+    type: String,
+    trim: true
   }
 }, {
   timestamps: true

@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<%
+  const __lang = (typeof lang === 'string' && lang.trim()) ? lang.toLowerCase() : 'en';
+  const __isAr = __lang === 'ar';
+  const __siteName = __isAr ? (settings.siteNameAr || settings.siteName) : settings.siteName;
+  const __siteDescription = __isAr ? settings.siteDescriptionAr : settings.siteDescription;
+  const __siteKeywords = __isAr ? settings.siteKeywordsAr : settings.siteKeywords;
+%>
+<html lang="<%= __lang %>" dir="<%= __isAr ? 'rtl' : 'ltr' %>" class="<%= __isAr ? 'rtl' : '' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   
   <!-- SEO Meta Tags -->
-  <title><%= title %> | <%= settings.siteName || 'EcommerceKam' %></title>
-  <meta name="description" content="<%= settings.siteDescription || 'Your trusted online store' %>">
-  <meta name="keywords" content="<%= settings.siteKeywords || 'ecommerce, shop, online store' %>">
-  <meta name="author" content="<%= settings.siteName || 'EcommerceKam' %>">
+  <title><%= title %> | <%= __siteName %></title>
+  <meta name="description" content="<%= __siteDescription %>">
+  <meta name="keywords" content="<%= __siteKeywords %>">
+  <meta name="author" content="<%= __siteName %>">
   
   <!-- Open Graph Meta Tags -->
-  <meta property="og:title" content="<%= title %> | <%= settings.siteName || 'EcommerceKam' %>">
-  <meta property="og:description" content="<%= settings.siteDescription || 'Your trusted online store' %>">
+  <meta property="og:title" content="<%= title %> | <%= __siteName %>">
+  <meta property="og:description" content="<%= __siteDescription %>">
   <meta property="og:type" content="website">
   
   <!-- Favicon -->
@@ -33,9 +40,12 @@
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/css/style.css?v=<%= (settings && settings.updatedAt) ? new Date(settings.updatedAt).getTime() : '' %>">
+
+  <!-- 3D Model Viewer (for hero placeholder) -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer@latest/dist/model-viewer.min.js"></script>
   
   <!-- Cart JavaScript -->
   <script src="/js/cart.js" defer></script>
 </head>
-<body class="bg-white font-sans">
+<body class="bg-white font-sans <%= __isAr ? 'rtl-body' : '' %>">
 

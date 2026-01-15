@@ -61,6 +61,12 @@ const customerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  verificationCode: {
+    type: String
+  },
+  verificationExpires: {
+    type: Date
+  },
   lastLogin: {
     type: Date
   }

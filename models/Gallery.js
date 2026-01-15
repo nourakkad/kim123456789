@@ -7,10 +7,21 @@ const gallerySchema = new mongoose.Schema({
     trim: true,
     maxlength: [200, 'Title cannot exceed 200 characters']
   },
+  // Arabic fields
+  titleAr: {
+    type: String,
+    trim: true,
+    maxlength: [200, 'Title (Arabic) cannot exceed 200 characters']
+  },
   description: {
     type: String,
     trim: true,
     maxlength: [1000, 'Description cannot exceed 1000 characters']
+  },
+  descriptionAr: {
+    type: String,
+    trim: true,
+    maxlength: [1000, 'Description (Arabic) cannot exceed 1000 characters']
   },
   imageUrl: {
     type: String,

@@ -8,6 +8,12 @@ const categorySchema = new mongoose.Schema({
     trim: true,
     maxlength: [100, 'Category name cannot exceed 100 characters']
   },
+  // Arabic display name
+  nameAr: {
+    type: String,
+    trim: true,
+    maxlength: [100, 'Category Arabic name cannot exceed 100 characters']
+  },
   slug: {
     type: String,
     unique: true,

@@ -11,13 +11,21 @@ const {
   deleteAddress,
   addToWishlist,
   removeFromWishlist,
-  getWishlist
+  getWishlist,
+  verifyEmail,
+  getAllCustomersAdmin,
+  deleteCustomerAdmin
 } = require('../controllers/customerController');
-const { protectCustomer } = require('../middleware/auth');
+const { protectCustomer, protect, authorize } = require('../middleware/auth');
 
 // Public routes
 router.post('/register', register);
 router.post('/login', login);
+router.post('/verify-email', verifyEmail);
+
+// Admin routes for managing customers
+router.get('/admin/list', protect, authorize('admin', 'adminPro'), getAllCustomersAdmin);
+router.delete('/admin/:id', protect, authorize('admin', 'adminPro'), deleteCustomerAdmin);
 
 // Protected routes
 router.post('/logout', protectCustomer, logout);

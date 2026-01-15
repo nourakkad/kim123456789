@@ -47,9 +47,12 @@ exports.createContact = async (req, res) => {
           }
         });
         const siteSettings = res.locals.settings || (await Settings.getSettings());
-        const toEmail = process.env.CONTACT_NOTIFY || siteSettings.email || process.env.SMTP_USER;
+        // Always notify marketing, falling back to env override if provided
+        const toEmail = process.env.CONTACT_NOTIFY || 'marketing@kma-sy.com';
+        // Always send from the official info inbox (header), with env override if needed
+        const fromEmail = process.env.SMTP_FROM || 'info@kma-sy.com';
         await transporter.sendMail({
-          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+          from: fromEmail,
           to: toEmail,
           subject: subject ? `[Contact] ${subject}` : '[Contact] New inquiry',
           text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || ''}\nSource: ${source}\nPage: ${page}\n\nMessage:\n${message}`

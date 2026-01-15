@@ -1,5 +1,6 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
 
 <main>
   <!-- Hero / Intro Section with background video -->
@@ -17,24 +18,23 @@
     <!-- Dark overlay for readability -->
     <div class="absolute inset-0 bg-black/40"></div>
 
-    <div class="relative container mx-auto px-4 pt-20 pb-16 lg:pt-32 lg:pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center max-w-7xl">
+    <div class="relative container mx-auto px-4 pt-10 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center max-w-7xl">
       <!-- Text Content -->
       <div class="space-y-8 relative z-10">
         <p class="inline-flex items-center gap-3 text-sm font-bold tracking-widest uppercase text-accent animate-fade-in-left delay-100 glow-text">
           <span class="h-1.5 w-8 rounded-full bg-accent glow-pulse"></span>
-          Integrated Energy & Mobility
+          <%= t.home.hero.badge %>
           <span class="h-1.5 w-8 rounded-full bg-accent glow-pulse"></span>
         </p>
         
         <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-tight animate-fade-in-up delay-200">
           <span class="block bg-gradient-to-r from-white via-slate-100 to-white bg-clip-text text-transparent">
-            <%= settings.heroHeading || 'EV Chargers, LPG & Fuel Solutions' %>
+            <%= isAr ? (settings.heroHeadingAr || settings.heroHeading) : settings.heroHeading %>
           </span>
-         
         </h1>
         
         <p class="text-slate-200/90 text-base sm:text-lg max-w-xl lg:max-w-2xl leading-relaxed animate-fade-in-up delay-300">
-          <%= settings.siteDescription || 'Design, supply, and integration of EV chargers, LPG tanks, fuel dispensers, and complete forecourt solutions for reliable, future-ready stations.' %>
+          <%= lang === 'ar' ? settings.siteDescriptionAr : settings.siteDescription %>
         </p>
 
         <!-- Hero CTA buttons -->
@@ -42,13 +42,13 @@
           <a href="/products"
              class="group inline-flex items-center justify-center px-8 py-4 rounded-full bg-gradient-to-r from-primary to-red-600 hover:from-red-600 hover:to-primary text-base font-bold shadow-lg shadow-primary/50 transition-all duration-300 btn-hover-slide glow-primary icon-bounce">
             <i class="fas fa-bolt mr-3 text-lg group-hover:animate-pulse"></i>
-            Explore All Products
+            <%= t.home.hero.ctaExplore %>
             <i class="fas fa-arrow-right ml-3 opacity-0 group-hover:opacity-100 transform translate-x-0 group-hover:translate-x-1 transition-all"></i>
           </a>
           <a href="/contact"
              class="group inline-flex items-center justify-center px-8 py-4 rounded-full border-2 border-white/40 text-base font-bold text-white hover:bg-white/10 hover:border-accent transition-all duration-300 glass icon-bounce">
             <i class="fas fa-envelope-open-text mr-3"></i>
-            Request a Quote
+            <%= t.home.hero.ctaQuote %>
           </a>
         </div>
 
@@ -67,32 +67,40 @@
               <div>
                 <p class="text-xs uppercase tracking-widest text-accent font-bold flex items-center gap-2">
                   <span class="inline-block w-2 h-2 bg-accent rounded-full animate-pulse"></span>
-                  Energy Station
+                  <%= t.home.hero.card.label %>
                 </p>
-                <p class="text-xl font-bold text-white mt-1">Multi-Fuel &amp; EV Hub</p>
+                <p class="text-xl font-bold text-white mt-1"><%= t.home.hero.card.title %></p>
               </div>
               <span class="inline-flex items-center rounded-full bg-accent/20 px-4 py-1.5 text-xs font-bold text-accent border border-accent/60 glow-pulse">
                 <i class="fas fa-circle text-[6px] mr-2 animate-pulse"></i>
-                Live Concept
+                <%= t.home.hero.card.status %>
               </span>
             </div>
 
-            <!-- Visual placeholder with animated border -->
-            <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-slate-900/80 via-slate-800/50 to-slate-900/80 border border-dashed border-slate-400/50 flex items-center justify-center text-slate-300 text-sm relative overflow-hidden">
+            <!-- Visual placeholder with animated border + 3D object placeholder -->
+            <div class="aspect-[3/4] rounded-2xl bg-gradient-to-br from-slate-900/80 via-slate-800/50 to-slate-900/80 border border-dashed border-slate-400/50 flex items-center justify-center text-slate-300 text-sm relative overflow-hidden">
               <div class="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-primary/5"></div>
               <div class="text-center px-6 relative">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent/20 mb-4 energy-pulse">
                   <i class="fas fa-gas-pump text-3xl text-accent"></i>
                 </div>
-                <p class="font-bold text-lg mb-2">Station rendering</p>
-                <video
-                class="w-full h-auto block"
-                src="/kmahero.mp4"
-                autoplay
-                muted
-                loop
-                playsinline
-              ></video>
+                <p class="font-bold text-lg mb-2"><%= t.home.hero.card.visualTitle %></p>
+                <!-- 3D model using Astronaut.glb from the public folder -->
+                <model-viewer
+                  src="/Astronaut.glb"
+                  alt="<%= t.home.hero.card.visualTitle %>"
+                  camera-controls
+                  auto-rotate
+                  autoplay
+                  style="width: 100%; height: 300px; border-radius: 1rem; background: rgba(15,23,42,0.9);"
+                  shadow-intensity="0.8"
+                  exposure="0.9"
+                  poster="/images/hero-3d-placeholder.jpg"
+                >
+                  <div slot="poster" class="h-full w-full flex items-center justify-center text-slate-300 text-xs px-4">
+                    3D preview loading…
+                  </div>
+                </model-viewer>
               </div>
             </div>
 
@@ -103,8 +111,8 @@
                   <i class="fas fa-charging-station text-accent"></i>
                 </span>
                 <div>
-                  <p class="font-bold text-white">EV charging islands</p>
-                  <p class="text-slate-400 text-[11px] mt-0.5">AC &amp; DC fast chargers with smart load management.</p>
+                  <p class="font-bold text-white"><%= t.home.hero.card.legend.ev.title %></p>
+                  <p class="text-slate-400 text-[11px] mt-0.5"><%= t.home.hero.card.legend.ev.body %></p>
                 </div>
               </div>
               <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-all card-hover-effect">
@@ -112,8 +120,8 @@
                   <i class="fas fa-gas-pump text-sky-400"></i>
                 </span>
                 <div>
-                  <p class="font-bold text-white">LPG &amp; fuel dispensers</p>
-                  <p class="text-slate-400 text-[11px] mt-0.5">Multi-product lanes with payment terminals.</p>
+                  <p class="font-bold text-white"><%= t.home.hero.card.legend.fuel.title %></p>
+                  <p class="text-slate-400 text-[11px] mt-0.5"><%= t.home.hero.card.legend.fuel.body %></p>
                 </div>
               </div>
             </div>
@@ -127,7 +135,7 @@
             </div>
             <div>
               <p class="text-white font-bold text-sm">360 kW</p>
-              <p class="text-slate-300 text-[11px]">Max Power Output</p>
+              <p class="text-slate-300 text-[11px]"><%= t.home.hero.card.stats.powerLabel %></p>
             </div>
           </div>
         </div>
@@ -142,31 +150,31 @@
             <span class="viewer-chip-icon">
               <i class="fas fa-layer-group text-primary"></i>
             </span>
-            <span class="viewer-chip-text">Solutions</span>
+            <span class="viewer-chip-text"><%= t.home.hero.chips.solutions %></span>
           </a>
           <a href="#equipment" class="viewer-chip animate-fade-in-up delay-200">
             <span class="viewer-chip-icon">
               <i class="fas fa-boxes-stacked text-secondary"></i>
             </span>
-            <span class="viewer-chip-text">Products</span>
+            <span class="viewer-chip-text"><%= t.home.hero.chips.products %></span>
           </a>
           <a href="#projects" class="viewer-chip animate-fade-in-up delay-300">
             <span class="viewer-chip-icon">
               <i class="fas fa-city text-accent"></i>
             </span>
-            <span class="viewer-chip-text">Projects</span>
+            <span class="viewer-chip-text"><%= t.home.hero.chips.projects %></span>
           </a>
           <a href="#process" class="viewer-chip animate-fade-in-up delay-400">
             <span class="viewer-chip-icon">
               <i class="fas fa-diagram-project text-primary"></i>
             </span>
-            <span class="viewer-chip-text">How We Work</span>
+            <span class="viewer-chip-text"><%= t.home.hero.chips.process %></span>
           </a>
           <a href="#contact" class="viewer-chip animate-fade-in-up delay-500">
             <span class="viewer-chip-icon">
               <i class="fas fa-headset text-secondary"></i>
             </span>
-            <span class="viewer-chip-text">Talk to Us</span>
+            <span class="viewer-chip-text"><%= t.home.hero.chips.contact %></span>
           </a>
         </div>
       </div>
@@ -191,13 +199,13 @@
         <div class="reveal-on-scroll">
           <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
             <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-            Solution Overview
+            <%= t.home.solutions.overline %>
           </p>
           <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 heading-underline">
-            Integrated equipment portfolio
+            <%= t.home.solutions.title %>
           </h2>
           <p class="mt-6 text-base text-gray-600 max-w-2xl leading-relaxed">
-            From first concept to commissioning, combine EV chargers, LPG systems and fuel dispensers into one coordinated engineering package.
+            <%= t.home.solutions.intro %>
           </p>
         </div>
         <div class="text-sm text-gray-500 max-w-md lg:text-right reveal-on-scroll">
@@ -213,51 +221,69 @@
               <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center text-accent group-hover:scale-110 transition-transform duration-300">
                 <i class="fas fa-charging-station text-2xl"></i>
               </div>
-              <h3 class="font-bold text-gray-900">EV Charging Solutions</h3>
+              <h3 class="font-bold text-gray-900"><%= t.home.solutions.ev.title %></h3>
             </div>
           </div>
           <span class="inline-block text-xs px-3 py-1.5 rounded-full bg-accent/10 text-accent border border-accent/40 font-semibold mb-4">
-            <i class="fas fa-bolt mr-1"></i> AC / DC
+            <i class="fas fa-bolt mr-1"></i> <%= t.home.solutions.ev.tag %>
           </span>
           <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-            DC fast chargers and AC posts for public stations, fleets and destination charging.
+            <%= t.home.solutions.ev.bullets.smartLoad %>
           </p>
           <ul class="text-xs text-gray-500 space-y-2 mb-5">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent rounded-full"></span> 7–360 kW output range</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent rounded-full"></span> OCPP &amp; backend-ready</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent rounded-full"></span> Integrated cable management</li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
+              7–360 kW
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
+              <%= t.home.solutions.ev.bullets.publicFleet %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
+              <%= t.home.solutions.ev.bullets.backend %>
+            </li>
           </ul>
           <a href="/products?category=EV%20Chargers"
              class="inline-flex items-center text-sm font-bold text-primary hover:text-accent transition-colors group/link icon-bounce">
-            View EV Chargers
+            <%= t.home.solutions.ev.cta %>
             <i class="fas fa-arrow-right ml-2 transform group-hover/link:translate-x-1 transition-transform"></i>
           </a>
         </article>
 
-        <!-- LPG Storage & Dispensers -->
+        <!-- Spare Parts & Accessories -->
         <article class="group rounded-3xl border border-gray-200 bg-white p-6 lg:p-7 hover:border-amber-400/60 transition-all duration-500 card-hover-effect reveal-on-scroll" style="animation-delay: 0.2s;">
           <div class="flex items-center justify-between gap-3 mb-5">
             <div class="flex items-center gap-4">
               <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-400/5 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform duration-300">
                 <i class="fas fa-fire-flame-simple text-2xl"></i>
               </div>
-              <h3 class="font-bold text-gray-900">LPG Tanks &amp; Dispensers</h3>
+              <h3 class="font-bold text-gray-900"><%= t.home.solutions.spareParts.title %></h3>
             </div>
           </div>
           <span class="inline-block text-xs px-3 py-1.5 rounded-full bg-amber-400/10 text-amber-600 border border-amber-400/40 font-semibold mb-4">
-            <i class="fas fa-cube mr-1"></i> Skid / In‑ground
+            <i class="fas fa-cube mr-1"></i> <%= t.home.solutions.spareParts.tag %>
           </span>
           <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-            Horizontal bullets, skid-mounted packages and forecourt dispensers for LPG stations.
+            <%= t.home.solutions.spareParts.desc %>
           </p>
           <ul class="text-xs text-gray-500 space-y-2 mb-5">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span> Engineered for local codes</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span> Valve trains &amp; vaporizers</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span> Complete piping kits</li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <%= t.home.solutions.spareParts.bullets.codes %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <%= t.home.solutions.spareParts.bullets.valves %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <%= t.home.solutions.spareParts.bullets.piping %>
+            </li>
           </ul>
           <a href="/products?category=LPG%20Station"
              class="inline-flex items-center text-sm font-bold text-primary hover:text-amber-600 transition-colors group/link icon-bounce">
-            Explore LPG Solutions
+            <%= t.home.solutions.spareParts.cta %>
             <i class="fas fa-arrow-right ml-2 transform group-hover/link:translate-x-1 transition-transform"></i>
           </a>
         </article>
@@ -269,23 +295,32 @@
               <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-sky-400/20 to-sky-400/5 flex items-center justify-center text-sky-500 group-hover:scale-110 transition-transform duration-300">
                 <i class="fas fa-gas-pump text-2xl"></i>
               </div>
-              <h3 class="font-bold text-gray-900">Fuel Dispensers</h3>
+              <h3 class="font-bold text-gray-900"><%= t.home.solutions.fuel.title %></h3>
             </div>
           </div>
           <span class="inline-block text-xs px-3 py-1.5 rounded-full bg-sky-400/10 text-sky-600 border border-sky-400/40 font-semibold mb-4">
-            <i class="fas fa-droplet mr-1"></i> Multi‑product
+            <i class="fas fa-droplet mr-1"></i> <%= t.home.solutions.fuel.tag %>
           </span>
           <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-            Retail and fleet dispensers covering gasoline, diesel, AdBlue and alternative fuels.
+            <%= t.home.solutions.fuel.desc %>
           </p>
           <ul class="text-xs text-gray-500 space-y-2 mb-5">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span> Single &amp; double-sided units</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span> Integrated payment options</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span> Robust construction</li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span>
+              <%= t.home.solutions.fuel.bullets.flexible %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span>
+              <%= t.home.solutions.fuel.bullets.metering %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-sky-500 rounded-full"></span>
+              <%= t.home.solutions.fuel.bullets.integration %>
+            </li>
           </ul>
           <a href="/products?category=Fuel%20Station%20Equipment"
              class="inline-flex items-center text-sm font-bold text-primary hover:text-sky-600 transition-colors group/link icon-bounce">
-            View Fuel Equipment
+            <%= t.home.solutions.fuel.cta %>
             <i class="fas fa-arrow-right ml-2 transform group-hover/link:translate-x-1 transition-transform"></i>
           </a>
         </article>
@@ -297,19 +332,28 @@
               <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-fuchsia-400/20 to-fuchsia-400/5 flex items-center justify-center text-fuchsia-500 group-hover:scale-110 transition-transform duration-300">
                 <i class="fas fa-sliders text-2xl"></i>
               </div>
-              <h3 class="font-bold text-gray-900">Automation &amp; Monitoring</h3>
+              <h3 class="font-bold text-gray-900"><%= t.home.solutions.automation.title %></h3>
             </div>
           </div>
           <span class="inline-block text-xs px-3 py-1.5 rounded-full bg-fuchsia-400/10 text-fuchsia-600 border border-fuchsia-400/40 font-semibold mb-4">
-            <i class="fas fa-microchip mr-1"></i> Control
+            <i class="fas fa-microchip mr-1"></i> <%= t.home.solutions.automation.title %>
           </span>
           <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-            SCADA, tank gauging, POS and station automation to keep every asset under control.
+            <%= t.home.solutions.automation.desc %>
           </p>
           <ul class="text-xs text-gray-500 space-y-2 mb-5">
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span> Real-time dashboards</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span> Multi-site supervision</li>
-            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span> Alarms &amp; reporting</li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span>
+              <%= t.home.solutions.automation.bullets.visibility %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span>
+              <%= t.home.solutions.automation.bullets.multiSite %>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 bg-fuchsia-500 rounded-full"></span>
+              <%= t.home.solutions.automation.bullets.alarms %>
+            </li>
           </ul>
           <a href="/products?category=Station%20Automation"
              class="inline-flex items-center text-sm font-bold text-primary hover:text-fuchsia-600 transition-colors group/link icon-bounce">
@@ -321,284 +365,266 @@
     </div>
   </section>
 
-  <!-- Featured Products (from DB) -->
-  <% if (settings.enableProducts !== false) { %>
-  <section id="equipment" class="bg-gradient-to-b from-gray-50 to-white text-gray-900 relative overflow-hidden">
-    <!-- Decorative elements -->
-    <div class="absolute top-20 left-10 w-32 h-32 bg-accent/10 rounded-full blur-2xl"></div>
-    <div class="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-2xl"></div>
-    
-    <div class="container mx-auto px-4 py-16 lg:py-24 max-w-7xl relative">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
-        <div class="reveal-on-scroll">
-          <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
-            <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-            Equipment Highlights
-          </p>
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 heading-underline">
-            Featured products
-          </h2>
-        </div>
-        <a href="/products"
-           class="inline-flex items-center text-sm font-bold text-primary hover:text-accent transition-colors group icon-bounce reveal-on-scroll">
-          Browse full catalog
-          <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
-        </a>
-      </div>
-
-      <% if (featuredProducts && featuredProducts.length) { %>
-        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <% featuredProducts.forEach(function(prod, index) { %>
-            <article class="group rounded-3xl border border-gray-200 bg-white hover:border-accent/60 transition-all duration-500 flex flex-col card-hover-effect reveal-on-scroll">
-              <!-- Image with overlay -->
-              <div class="relative aspect-[4/3] w-full overflow-hidden rounded-t-3xl bg-gray-100 image-zoom">
-                <% if (prod.imageUrl) { %>
-                  <img
-                    src="<%= prod.imageUrl %>"
-                    alt="<%= prod.name %>"
-                    class="h-full w-full object-cover"
-                    loading="lazy"
-                  >
-                <% } else { %>
-                  <div class="h-full w-full flex flex-col items-center justify-center text-gray-400 text-xs bg-gradient-to-br from-gray-100 to-gray-50">
-                    <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mb-3">
-                      <i class="fas fa-image text-2xl text-gray-400"></i>
-                    </div>
-                    <p>Product image</p>
-                  </div>
-                <% } %>
-                <!-- Gradient overlay on hover -->
-                <div class="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                  <a href="/products/<%= prod._id %>" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-full bg-white text-gray-900 text-xs font-bold hover:bg-accent hover:text-white transition-colors">
-                    Quick View
-                    <i class="fas fa-eye ml-2"></i>
-                  </a>
-                </div>
-              </div>
-
-              <div class="flex-1 flex flex-col px-5 py-5 space-y-3">
-                <p class="text-xs uppercase tracking-wider text-accent font-bold flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
-                  <%= prod.category || 'Energy Equipment' %>
-                </p>
-                <h3 class="text-base font-bold text-gray-900 line-clamp-2 group-hover:text-primary transition-colors"><%= prod.name %></h3>
-                <p class="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                  <%= (prod.description || '').slice(0, 140) %><%= (prod.description && prod.description.length > 140) ? '…' : '' %>
-                </p>
-
-                <div class="flex items-center justify-between pt-3 mt-auto border-t border-gray-100">
-                  <span class="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                    <%= typeof prod.price === 'number' ? ('$' + prod.price.toFixed(0)) : 'On request' %>
-                  </span>
-                  <a href="/products/<%= prod._id %>"
-                     class="inline-flex items-center text-xs font-bold text-primary hover:text-accent transition-colors group/link">
-                    Details
-                    <i class="fas fa-chevron-right ml-1 transform group-hover/link:translate-x-0.5 transition-transform text-[10px]"></i>
-                  </a>
-                </div>
-              </div>
-            </article>
-          <% }) %>
-        </div>
-      <% } else { %>
-        <div class="rounded-3xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-white px-8 py-16 text-center">
-          <div class="w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
-            <i class="fas fa-box-open text-3xl text-accent"></i>
-          </div>
-          <p class="font-bold text-xl mb-3 text-gray-800">No featured products yet</p>
-          <p class="text-gray-500 mb-6 max-w-md mx-auto">
-            Mark products as <span class="font-bold text-gray-800">featured</span> in the admin panel and they will be highlighted here.
-          </p>
-          <a href="/admin/products"
-             class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-gradient-to-r from-primary to-red-600 hover:from-red-600 hover:to-primary text-sm font-bold text-white shadow-lg shadow-primary/30 transition-all btn-hover-slide">
-            <i class="fas fa-cog mr-2"></i>
-            Manage Products
-          </a>
-        </div>
-      <% } %>
-    </div>
-  </section>
-  <% } %>
-
-  <!-- Gallery / Projects -->
-  <% if (settings.enableGallery !== false) { %>
+ 
+  <!-- Why Choose Us Section -->
   <section id="projects" class="bg-white text-gray-900 relative overflow-hidden">
     <div class="container mx-auto px-4 py-16 lg:py-24 max-w-7xl">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
         <div class="reveal-on-scroll">
           <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
             <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-            References &amp; Projects
+            <%= t.home.why.overline %>
           </p>
           <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 heading-underline">
-            Station installations
+            <%= t.home.why.title %>
           </h2>
         </div>
-        <a href="/gallery"
-           class="inline-flex items-center text-sm font-bold text-primary hover:text-accent transition-colors group icon-bounce reveal-on-scroll">
-          View full gallery
-          <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
-        </a>
       </div>
 
-      <% if (featuredGallery && featuredGallery.length) { %>
-        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          <% featuredGallery.forEach(function(item, index) { %>
-            <article class="group rounded-3xl border border-gray-200 bg-white overflow-hidden hover:border-accent/60 transition-all duration-500 card-hover-effect reveal-on-scroll">
-              <div class="relative aspect-[16/10] bg-gray-100 image-zoom">
-                <% if (item.imageUrl) { %>
-                  <img
-                    src="<%= item.imageUrl %>"
-                    alt="<%= item.title || 'Gallery item' %>"
-                    class="h-full w-full object-cover"
-                    loading="lazy"
-                  >
-                <% } else { %>
-                  <div class="h-full w-full flex flex-col items-center justify-center text-slate-400 text-xs bg-gradient-to-br from-gray-100 to-gray-50">
-                    <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mb-3">
-                      <i class="fas fa-images text-2xl text-slate-400"></i>
-                    </div>
-                    <p>Gallery image</p>
-                  </div>
-                <% } %>
-                <!-- Enhanced overlay -->
-                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-300"></div>
-                <div class="absolute inset-x-0 bottom-0 p-5">
-                  <p class="text-xs uppercase tracking-wider text-accent font-bold flex items-center gap-2 mb-2">
-                    <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
-                    <%= item.category || 'Project' %>
-                  </p>
-                  <h3 class="text-lg font-bold text-white line-clamp-1 group-hover:text-accent transition-colors">
-                    <%= item.title || 'Station concept' %>
-                  </h3>
-                  <% if (item.description) { %>
-                    <p class="mt-2 text-sm text-gray-200 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
-                      <%= item.description %>
-                    </p>
-                  <% } %>
-                </div>
-                <!-- Zoom icon on hover -->
-                <div class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
-                  <i class="fas fa-expand text-white"></i>
-                </div>
-              </div>
-            </article>
-          <% }) %>
-        </div>
-      <% } else { %>
-        <div class="rounded-3xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-white px-8 py-16 text-center">
-          <div class="w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
-            <i class="fas fa-images text-3xl text-accent"></i>
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Point 1 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-accent/60 hover:shadow-xl hover:shadow-accent/10 transition-all duration-300 card-hover-effect reveal-on-scroll">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center mb-4">
+            <i class="fas fa-drafting-compass text-accent text-xl"></i>
           </div>
-          <p class="font-bold text-xl mb-3 text-gray-800">No featured gallery items</p>
-          <p class="text-gray-500 mb-6 max-w-md mx-auto">
-            Add images in the <span class="font-bold text-gray-800">Gallery</span> section and mark them as featured.
-          </p>
-          <a href="/admin/gallery"
-             class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-gradient-to-r from-primary to-red-600 text-sm font-bold text-white shadow-lg shadow-primary/30 transition-all btn-hover-slide">
-            <i class="fas fa-upload mr-2"></i>
-            Add Gallery Items
-          </a>
-        </div>
-      <% } %>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.engineering.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.engineering.body %></p>
+        </article>
+
+        <!-- Point 2 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.05s;">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-4">
+            <i class="fas fa-certificate text-primary text-xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.quality.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.quality.body %></p>
+        </article>
+
+        <!-- Point 3 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-amber-500/60 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.1s;">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-400/5 flex items-center justify-center mb-4">
+            <i class="fas fa-layer-group text-amber-500 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.coverage.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.coverage.body %></p>
+        </article>
+
+        <!-- Point 4 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-sky-500/60 hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.15s;">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/20 to-sky-400/5 flex items-center justify-center mb-4">
+            <i class="fas fa-headset text-sky-500 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.support.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.support.body %></p>
+        </article>
+
+        <!-- Point 5 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-emerald-500/60 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.2s;">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-emerald-400/5 flex items-center justify-center mb-4">
+            <i class="fas fa-shield-alt text-emerald-500 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.safety.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.safety.body %></p>
+        </article>
+
+        <!-- Point 6 -->
+        <article class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-fuchsia-500/60 hover:shadow-xl hover:shadow-fuchsia-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.25s;">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-400/20 to-fuchsia-400/5 flex items-center justify-center mb-4">
+            <i class="fas fa-truck-fast text-fuchsia-500 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2"><%= t.home.why.points.delivery.title %></h3>
+          <p class="text-sm text-gray-600 leading-relaxed"><%= t.home.why.points.delivery.body %></p>
+        </article>
+      </div>
     </div>
   </section>
-  <% } %>
 
-  <!-- Certifications / Compliance Section -->
+  <!-- Customer-specific Solutions Section -->
   <section class="bg-gradient-to-b from-gray-50 to-white text-gray-900 relative overflow-hidden">
-    <!-- Decorative background -->
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(17,155,77,0.08)_0,_transparent_50%)]"></div>
     
     <div class="container mx-auto px-4 py-16 lg:py-24 max-w-7xl relative">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10 mb-12">
-        <div class="max-w-xl reveal-on-scroll">
-          <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
-            <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-            Compliance &amp; Quality
-          </p>
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 heading-underline">
-            Built for safety & standards
-          </h2>
-          <p class="text-base text-gray-600 leading-relaxed">
-            Highlight your quality and compliance story – international standards, factory certifications and project approvals.
-          </p>
-        </div>
-        <div class="text-sm text-gray-500 max-w-md italic reveal-on-scroll">
-          ATEX, OIML, ISO, CE, local fire codes and authority approvals relevant to your equipment.
-        </div>
+      <div class="max-w-xl mb-12 reveal-on-scroll">
+        <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
+          <span class="w-8 h-0.5 bg-accent rounded-full"></span>
+          <%= t.home.compliance.overline %>
+        </p>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 heading-underline">
+          <%= t.home.compliance.title %>
+        </h2>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-3 mb-12">
-        <!-- Certification cards with enhanced styling -->
-        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/10 transition-all duration-300 card-hover-effect reveal-on-scroll">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-            <i class="fas fa-cogs text-2xl text-accent"></i>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <!-- New station -->
+        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-accent/60 hover:shadow-xl hover:shadow-accent/10 transition-all duration-300 card-hover-effect reveal-on-scroll">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center text-accent text-sm font-bold">
+              <%= t.home.compliance.cards.newStation.badge %>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-0"><%= t.home.compliance.cards.newStation.title %></h3>
           </div>
-          <p class="text-xs font-bold uppercase tracking-wider text-accent mb-2">Design &amp; Manufacturing</p>
-          <p class="text-lg font-bold text-gray-900 mb-3">Engineering standards</p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Design codes and manufacturing standards that your tanks, dispensers and chargers follow.
+            <%= t.home.compliance.cards.newStation.body %>
           </p>
         </div>
-        
-        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.1s;">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-            <i class="fas fa-clipboard-check text-2xl text-primary"></i>
+
+        <!-- Existing station -->
+        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.05s;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary text-sm font-bold">
+              <%= t.home.compliance.cards.existingStation.badge %>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-0"><%= t.home.compliance.cards.existingStation.title %></h3>
           </div>
-          <p class="text-xs font-bold uppercase tracking-wider text-primary mb-2">On-site Compliance</p>
-          <p class="text-lg font-bold text-gray-900 mb-3">Installation &amp; Testing</p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Site acceptance testing, pressure tests, calibration and commissioning protocols.
+            <%= t.home.compliance.cards.existingStation.body %>
           </p>
         </div>
-        
-        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-400/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.2s;">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-400/5 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-            <i class="fas fa-file-certificate text-2xl text-amber-500"></i>
+
+        <!-- Full automation -->
+        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-amber-500/60 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.1s;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-400/5 flex items-center justify-center text-amber-500 text-sm font-bold">
+              <%= t.home.compliance.cards.fullAutomation.badge %>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-0"><%= t.home.compliance.cards.fullAutomation.title %></h3>
           </div>
-          <p class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2">Documentation</p>
-          <p class="text-lg font-bold text-gray-900 mb-3">Certificates &amp; Manuals</p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Complete documentation set: certificates, drawings, operation and maintenance manuals.
+            <%= t.home.compliance.cards.fullAutomation.body %>
+          </p>
+        </div>
+
+        <!-- Add EV chargers -->
+        <div class="group rounded-3xl border border-gray-200 bg-white px-6 py-7 hover:border-emerald-500/60 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 card-hover-effect reveal-on-scroll" style="animation-delay: 0.15s;">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-emerald-400/5 flex items-center justify-center text-emerald-500 text-sm font-bold">
+              <%= t.home.compliance.cards.addEv.badge %>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-0"><%= t.home.compliance.cards.addEv.title %></h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            <%= t.home.compliance.cards.addEv.body %>
           </p>
         </div>
       </div>
-
-      <% if (certificates && certificates.length) { %>
-        <div class="border-t border-gray-200 pt-10 reveal-on-scroll">
-          <p class="text-xs font-bold tracking-[0.3em] uppercase text-gray-500 mb-6 flex items-center gap-2">
-            <i class="fas fa-award text-accent"></i>
-            Certificate Gallery
-          </p>
-          <div class="flex flex-wrap gap-5">
-            <% certificates.forEach(function(cert, index) { %>
-              <div class="w-28 sm:w-32 rounded-2xl border border-gray-200 bg-white overflow-hidden flex-shrink-0 certificate-card">
-                <div class="aspect-[4/5] bg-gradient-to-br from-gray-50 to-white">
-                  <% if (cert.imageUrl) { %>
-                    <img
-                      src="<%= cert.imageUrl %>"
-                      alt="<%= cert.title || 'Certificate' %>"
-                      class="h-full w-full object-cover"
-                      loading="lazy"
-                    >
-                  <% } else { %>
-                    <div class="h-full w-full flex items-center justify-center text-[10px] text-gray-500 px-2 text-center">
-                      <i class="fas fa-certificate text-2xl text-gray-300"></i>
-                    </div>
-                  <% } %>
-                </div>
-                <div class="px-3 py-2 text-xs text-gray-700 font-medium line-clamp-2 bg-gray-50">
-                  <%= cert.title || 'Quality certificate' %>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-        </div>
-      <% } %>
     </div>
   </section>
 
+   <!-- Featured Products (from DB) -->
+   <% if (settings.enableProducts !== false) { %>
+    <section id="equipment" class="bg-gradient-to-b from-gray-50 to-white text-gray-900 relative overflow-hidden">
+      <!-- Decorative elements -->
+      <div class="absolute top-20 left-10 w-32 h-32 bg-accent/10 rounded-full blur-2xl"></div>
+      <div class="absolute bottom-20 right-10 w-40 h-40 bg-primary/10 rounded-full blur-2xl"></div>
+      
+      <div class="container mx-auto px-4 py-16 lg:py-24 max-w-7xl relative">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+          <div class="reveal-on-scroll">
+            <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
+              <span class="w-8 h-0.5 bg-accent rounded-full"></span>
+              <%= t.home.featuredProducts.overline %>
+            </p>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 heading-underline">
+              <%= t.home.featuredProducts.title %>
+            </h2>
+          </div>
+          <a href="/products"
+             class="inline-flex items-center text-sm font-bold text-primary hover:text-accent transition-colors group icon-bounce reveal-on-scroll">
+            <%= t.home.featuredProducts.browseAll %>
+            <i class="fas fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+  
+        <% if (featuredProducts && featuredProducts.length) { %>
+          <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <% featuredProducts.forEach(function(prod, index) { %>
+              <article class="group rounded-3xl border border-gray-200 bg-white hover:border-accent/60 transition-all duration-500 flex flex-col card-hover-effect reveal-on-scroll">
+                <!-- Image with overlay -->
+                <div class="relative aspect-[4/3] w-full overflow-hidden rounded-t-3xl bg-gray-100 image-zoom">
+                  <% if (prod._id) { %>
+                    <img
+                      src="/api/products/<%= prod._id %>/image/0"
+                      alt="<%= prod.name %>"
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      onerror="this.onerror=null;this.src='/uploads/logo.png';"
+                    >
+                  <% } else { %>
+                    <div class="h-full w-full flex flex-col items-center justify-center text-gray-400 text-xs bg-gradient-to-br from-gray-100 to-gray-50">
+                      <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mb-3">
+                        <i class="fas fa-image text-2xl text-gray-400"></i>
+                      </div>
+                      <p>Product image</p>
+                    </div>
+                  <% } %>
+                  <!-- Gradient overlay on hover -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                    <a href="/products/<%= prod._id %>" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-full bg-white text-gray-900 text-xs font-bold hover:bg-accent hover:text-white transition-colors">
+                      Quick View
+                      <i class="fas fa-eye ml-2"></i>
+                    </a>
+                  </div>
+                </div>
+  
+                <% var hasDiscount = (typeof prod.discountPercent === 'number' && prod.discountPercent > 0); %>
+                <% var finalPrice = hasDiscount ? (prod.price * (1 - prod.discountPercent / 100)) : prod.price; %>
+                <div class="flex-1 flex flex-col px-5 py-5 space-y-3">
+                  <p class="text-xs uppercase tracking-wider text-accent font-bold flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-accent rounded-full"></span>
+                    <%= prod.category %>
+                  </p>
+                  <h3 class="text-base font-bold text-gray-900 line-clamp-2 group-hover:text-primary transition-colors"><%= prod.name %></h3>
+                  <p class="text-sm text-gray-600 line-clamp-3 leading-relaxed">
+                    <%= (prod.description || '').slice(0, 140) %><%= (prod.description && prod.description.length > 140) ? '…' : '' %>
+                  </p>
+  
+                  <div class="flex items-center justify-between pt-3 mt-auto border-t border-gray-100">
+                    <div class="flex flex-col">
+                      <span class="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                        <%= typeof finalPrice === 'number' ? ('$' + finalPrice.toFixed(0)) : '' %>
+                      </span>
+                      <% if (hasDiscount) { %>
+                        <div class="flex items-center gap-2 text-xs mt-1">
+                          <span class="line-through text-gray-400">
+                            <%= typeof prod.price === 'number' ? ('$' + prod.price.toFixed(0)) : '' %>
+                          </span>
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold">
+                            -<%= prod.discountPercent %>% 
+                          </span>
+                        </div>
+                      <% } %>
+                    </div>
+                    <a href="/products/<%= prod._id %>"
+                       class="inline-flex items-center text-xs font-bold text-primary hover:text-accent transition-colors group/link">
+                      Details
+                      <i class="fas fa-chevron-right ml-1 transform group-hover/link:translate-x-0.5 transition-transform text-[10px]"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="rounded-3xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-white px-8 py-16 text-center">
+            <div class="w-20 h-20 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
+              <i class="fas fa-box-open text-3xl text-accent"></i>
+            </div>
+            <p class="font-bold text-xl mb-3 text-gray-800"><%= t.home.featuredProducts.emptyTitle %></p>
+            <p class="text-gray-500 mb-6 max-w-md mx-auto">
+              <%= t.home.featuredProducts.emptyBody %>
+            </p>
+            <a href="/admin/products"
+               class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-gradient-to-r from-primary to-red-600 hover:from-red-600 hover:to-primary text-sm font-bold text-white shadow-lg shadow-primary/30 transition-all btn-hover-slide">
+              <i class="fas fa-cog mr-2"></i>
+              <%= t.home.featuredProducts.emptyCta %>
+            </a>
+          </div>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+  
   <!-- How We Work / Process -->
   <section id="process" class="bg-white text-gray-900 relative overflow-hidden">
     <!-- Decorative background -->
@@ -608,13 +634,13 @@
       <div class="max-w-2xl mb-14 reveal-on-scroll">
         <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent mb-3 flex items-center gap-2">
           <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-          Delivery Model
+          <%= t.home.process.overline %>
         </p>
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 heading-underline">
-          From idea to operating station
+          <%= t.home.process.title %>
         </h2>
         <p class="text-base text-gray-600 leading-relaxed">
-          Our typical engagement model – from first inquiry and concept engineering to shipping, installation and long-term support.
+          <%= t.home.process.intro %>
         </p>
       </div>
 
@@ -625,11 +651,15 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-emerald-600 text-white font-bold text-xl shadow-lg shadow-accent/30">
               1
             </span>
-            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">Understand</span>
+            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">
+              <%= t.home.process.steps.one.label %>
+            </span>
           </div>
-          <p class="font-bold text-gray-900 mb-2 text-lg">Requirements &amp; feasibility</p>
+          <p class="font-bold text-gray-900 mb-2 text-lg">
+            <%= t.home.process.steps.one.title %>
+          </p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Site data, fuels and energy mix, traffic profile, timelines and local regulations.
+            <%= t.home.process.steps.one.body %>
           </p>
         </div>
         
@@ -639,11 +669,15 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-red-600 text-white font-bold text-xl shadow-lg shadow-primary/30">
               2
             </span>
-            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">Engineer</span>
+            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">
+              <%= t.home.process.steps.two.label %>
+            </span>
           </div>
-          <p class="font-bold text-gray-900 mb-2 text-lg">Concept &amp; selection</p>
+          <p class="font-bold text-gray-900 mb-2 text-lg">
+            <%= t.home.process.steps.two.title %>
+          </p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Layouts, loading diagrams, equipment sizing and BOM tailored to your project.
+            <%= t.home.process.steps.two.body %>
           </p>
         </div>
         
@@ -653,11 +687,15 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-bold text-xl shadow-lg shadow-sky-500/30">
               3
             </span>
-            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">Deliver</span>
+            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">
+              <%= t.home.process.steps.three.label %>
+            </span>
           </div>
-          <p class="font-bold text-gray-900 mb-2 text-lg">Supply &amp; installation</p>
+          <p class="font-bold text-gray-900 mb-2 text-lg">
+            <%= t.home.process.steps.three.title %>
+          </p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Manufacturing, logistics, supervision, testing and commissioning assistance.
+            <%= t.home.process.steps.three.body %>
           </p>
         </div>
         
@@ -667,11 +705,15 @@
             <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold text-xl shadow-lg shadow-amber-500/30">
               4
             </span>
-            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">Support</span>
+            <span class="text-xs uppercase tracking-widest text-gray-400 font-bold">
+              <%= t.home.process.steps.four.label %>
+            </span>
           </div>
-          <p class="font-bold text-gray-900 mb-2 text-lg">Lifecycle partnership</p>
+          <p class="font-bold text-gray-900 mb-2 text-lg">
+            <%= t.home.process.steps.four.title %>
+          </p>
           <p class="text-sm text-gray-600 leading-relaxed">
-            Spares, upgrades, performance checks and future expansion of your energy mix.
+            <%= t.home.process.steps.four.body %>
           </p>
         </div>
       </div>
@@ -691,13 +733,13 @@
       <div class="space-y-6 reveal-on-scroll">
         <p class="text-xs font-bold tracking-[0.3em] uppercase text-accent flex items-center gap-2">
           <span class="w-8 h-0.5 bg-accent rounded-full"></span>
-          Start Your Project
+          <%= t.home.contact.overline %>
         </p>
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white">
-          Tell us about your requirements
+          <%= t.home.contact.title %>
         </h2>
         <p class="text-base text-gray-300 max-w-xl leading-relaxed">
-          This form is perfect for early-stage designs, budgetary quotes or technical consultations about EV, LPG or fuel stations.
+          <%= t.home.contact.body %>
         </p>
         
         <ul class="text-base text-gray-200 space-y-4 pt-4">
@@ -705,28 +747,28 @@
             <span class="flex-shrink-0 w-12 h-12 rounded-2xl bg-accent/20 flex items-center justify-center group-hover:bg-accent/30 transition-colors">
               <i class="fas fa-location-dot text-accent text-lg"></i>
             </span>
-            <span class="pt-3"><%= settings.address || 'Add your address in Settings' %></span>
+            <span class="pt-3"><%= settings.address %></span>
           </li>
           <li class="flex items-start gap-4 group">
             <span class="flex-shrink-0 w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
               <i class="fas fa-phone text-primary text-lg"></i>
             </span>
-            <span class="pt-3"><%= settings.phone || 'Add your phone in Settings' %></span>
+            <span class="pt-3"><%= settings.phone %></span>
           </li>
           <li class="flex items-start gap-4 group">
             <span class="flex-shrink-0 w-12 h-12 rounded-2xl bg-sky-500/20 flex items-center justify-center group-hover:bg-sky-500/30 transition-colors">
               <i class="fas fa-envelope text-sky-400 text-lg"></i>
             </span>
-            <span class="pt-3"><%= settings.email || 'Add your email in Settings' %></span>
+            <span class="pt-3"><%= settings.email %></span>
           </li>
         </ul>
       </div>
 
       <div class="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-6 py-8 sm:px-8 sm:py-10 shadow-2xl reveal-on-scroll glass-dark">
-        <form action="/contact" method="post" class="space-y-5">
+        <form id="home-contact-form" action="/contact" method="post" class="space-y-5">
           <div class="grid sm:grid-cols-2 gap-5">
             <div>
-              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider">Name *</label>
+              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider"><%= t.home.contact.form.name %></label>
               <input
                 type="text"
                 name="name"
@@ -736,7 +778,7 @@
               >
             </div>
             <div>
-              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider">Email *</label>
+              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider"><%= t.home.contact.form.email %></label>
               <input
                 type="email"
                 name="email"
@@ -749,48 +791,67 @@
 
           <div class="grid sm:grid-cols-2 gap-5">
             <div>
-              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider">Phone</label>
-              <input
-                type="text"
-                name="phone"
-                class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-                placeholder="+XXX ..."
-              >
+              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider"><%= t.home.contact.form.phone %></label>
+              <div class="flex rounded-xl border border-white/20 bg-white/10 overflow-hidden">
+                <select
+                  id="home-phone-code"
+                  name="phoneCountry"
+                  class="bg-white/10 text-white text-sm px-3 py-3 border-r border-white/20 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                >
+                  <option value="+963">SY +963</option>
+                  <option value="+971">AE +971</option>
+                  <option value="+966">SA +966</option>
+                  <option value="+961">LB +961</option>
+                  <option value="+962">JO +962</option>
+                  <option value="+90">TR +90</option>
+                  <option value="+20">EG +20</option>
+                  <option value="+44">UK +44</option>
+                  <option value="+1">US/CA +1</option>
+                </select>
+                <input
+                  id="home-phone-local"
+                  type="tel"
+                  name="phoneLocal"
+                  class="flex-1 px-4 py-3 text-sm text-white placeholder-gray-400 bg-transparent focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                  placeholder="9XXXXXXXX"
+                >
+              </div>
+              <input type="hidden" id="home-phone-full" name="phone">
             </div>
             <div>
-              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider">Subject</label>
+              <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider"><%= t.home.contact.form.subject %></label>
               <input
                 type="text"
                 name="subject"
                 class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
-                placeholder="EV / LPG / Fuel project"
+                placeholder="EV / Spare Parts / Fuel project"
               >
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider">Project Details *</label>
+            <label class="block text-xs font-bold text-gray-300 mb-2 uppercase tracking-wider"><%= t.home.contact.form.details %></label>
             <textarea
               name="message"
               required
               rows="5"
               class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent resize-none transition-all"
-              placeholder="Describe your site, required products (EV chargers, LPG tanks, fuel dispensers, etc.) and timeline."
+              placeholder="Describe your site, required products (EV chargers, spare parts, fuel dispensers, etc.) and timeline."
             ></textarea>
           </div>
 
           <input type="hidden" name="page" value="home">
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3">
-            <p class="text-xs text-gray-400">
-              By submitting you agree to be contacted about your inquiry.
-            </p>
+              <p class="text-xs text-gray-400">
+                <%= t.home.contact.form.consent %>
+              </p>
             <button
               type="submit"
               class="group inline-flex items-center justify-center px-8 py-4 rounded-full bg-gradient-to-r from-accent to-emerald-600 hover:from-emerald-600 hover:to-accent text-base font-bold text-white shadow-lg shadow-accent/40 transition-all duration-300 btn-hover-slide glow-accent"
             >
               <i class="fas fa-paper-plane mr-3 group-hover:animate-bounce"></i>
-              Send Request
+              <%= t.home.contact.form.submit %>
             </button>
           </div>
         </form>
@@ -818,6 +879,20 @@
     
     window.addEventListener('scroll', revealOnScroll);
     revealOnScroll(); // Initial check
+
+    // Home contact form: combine country code + local number into hidden phone field
+    const homeForm = document.getElementById('home-contact-form');
+    const homeCode = document.getElementById('home-phone-code');
+    const homeLocal = document.getElementById('home-phone-local');
+    const homeFull = document.getElementById('home-phone-full');
+
+    if (homeForm && homeCode && homeLocal && homeFull) {
+      homeForm.addEventListener('submit', function() {
+        const code = homeCode.value || '';
+        const local = (homeLocal.value || '').trim();
+        homeFull.value = local ? `${code} ${local}` : '';
+      });
+    }
   });
 </script>
 

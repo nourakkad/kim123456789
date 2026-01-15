@@ -6,6 +6,7 @@ const Product = require('../models/Product');
 const Gallery = require('../models/Gallery');
 const Settings = require('../models/Settings');
 const Contact = require('../models/Contact');
+const Agent = require('../models/Agent');
 
 // Admin login page (public)
 router.get('/login', (req, res) => {
@@ -74,6 +75,36 @@ router.get('/gallery', async (req, res) => {
     res.status(500).render('pages/error', {
       title: 'Error',
       message: 'Error loading gallery page'
+    });
+  }
+});
+
+// Agents management page
+router.get('/agents', async (req, res) => {
+  try {
+    res.render('admin/agents', { 
+      title: 'Manage Agents'
+    });
+  } catch (error) {
+    console.error('Agents page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading agents page'
+    });
+  }
+});
+
+// Customers management page
+router.get('/customers', async (req, res) => {
+  try {
+    res.render('admin/customers', {
+      title: 'Manage Customers'
+    });
+  } catch (error) {
+    console.error('Customers page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading customers page'
     });
   }
 });

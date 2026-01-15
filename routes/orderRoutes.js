@@ -7,7 +7,8 @@ const {
   cancelOrder,
   getAllOrders,
   updateOrderStatus,
-  getOrderStats
+  getOrderStats,
+  exportOrdersCsv
 } = require('../controllers/orderController');
 const { protectCustomer, protect } = require('../middleware/auth');
 
@@ -20,6 +21,7 @@ router.put('/:id/cancel', protectCustomer, cancelOrder);
 // Admin routes
 router.get('/admin/all', protect, getAllOrders);
 router.get('/admin/stats', protect, getOrderStats);
+router.get('/admin/export/csv', protect, exportOrdersCsv);
 router.put('/:id/status', protect, updateOrderStatus);
 
 module.exports = router;

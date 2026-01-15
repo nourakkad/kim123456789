@@ -152,6 +152,13 @@ exports.protectCustomer = async (req, res, next) => {
         });
       }
 
+      if (!req.customer.emailVerified) {
+        return res.status(401).json({
+          success: false,
+          message: 'Please verify your email before accessing this resource.'
+        });
+      }
+
       next();
     } catch (err) {
       return res.status(401).json({
@@ -194,7 +201,7 @@ exports.protectCustomerView = async (req, res, next) => {
       // Get customer from token
       req.customer = await Customer.findById(decoded.id).select('-password');
       
-      if (!req.customer || !req.customer.isActive) {
+      if (!req.customer || !req.customer.isActive || !req.customer.emailVerified) {
         res.clearCookie('customerToken');
         return res.redirect('/login');
       }

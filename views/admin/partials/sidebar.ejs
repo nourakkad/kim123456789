@@ -21,6 +21,18 @@
             <span class="nav-link-title">Gallery</span>
           </a>
         </li>
+        <li class="nav-item <%= title === 'Manage Agents' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/agents">
+            <span class="nav-link-icon"><i class="ti ti-users"></i></span>
+            <span class="nav-link-title">Agents</span>
+          </a>
+        </li>
+        <li class="nav-item <%= title === 'Manage Customers' ? 'active' : '' %>">
+          <a class="nav-link" href="/admin/customers">
+            <span class="nav-link-icon"><i class="ti ti-user"></i></span>
+            <span class="nav-link-title">Customers</span>
+          </a>
+        </li>
         <li class="nav-item <%= title === 'Manage Orders' ? 'active' : '' %>">
           <a class="nav-link" href="/admin/orders">
             <span class="nav-link-icon"><i class="ti ti-shopping-cart"></i></span>

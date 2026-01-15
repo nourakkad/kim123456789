@@ -1,31 +1,61 @@
 <%- include('../partials/header') %>
 <%- include('../partials/navbar') %>
+<% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
 
 <!-- Product Detail Section -->
 <section class="py-12">
   <div class="container mx-auto px-4">
     <!-- Breadcrumb -->
     <div class="mb-8 text-sm">
-      <a href="/" class="text-primary hover:underline">Home</a>
+      <a href="/" class="text-primary hover:underline"><%= isAr ? t.product.breadcrumb.home : t.product.breadcrumb.home %></a>
       <span class="mx-2 text-gray-500">/</span>
-      <a href="/products" class="text-primary hover:underline">Products</a>
+      <a href="/products" class="text-primary hover:underline"><%= isAr ? t.product.breadcrumb.products : t.product.breadcrumb.products %></a>
       <span class="mx-2 text-gray-500">/</span>
-      <span class="text-gray-700"><%= product.name %></span>
+      <span class="text-gray-700"><%= isAr && product.nameAr ? product.nameAr : product.name %></span>
     </div>
 
     <!-- Product Content -->
     <div class="bg-white rounded-lg shadow-lg overflow-hidden mb-12">
       <div class="grid md:grid-cols-2 gap-8 p-8">
-        <!-- Product Image -->
+        <!-- Product Images -->
         <div>
-          <div class="relative overflow-hidden rounded-lg">
-            <img src="<%= product.imageUrl %>" alt="<%= product.name %>" class="w-full h-auto object-cover" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">
+          <!-- Main image (contained in fixed-height container, no overflow) -->
+          <div class="relative w-full max-w-xl mx-auto rounded-xl bg-gray-100 overflow-hidden flex items-center justify-center min-h-[320px] sm:min-h-[380px]">
+            <img
+              id="mainProductImage"
+              src="/api/products/<%= product._id %>/image/0"
+              alt="<%= product.name %>"
+              class="w-full h-[320px] sm:h-[380px] object-contain"
+              referrerpolicy="no-referrer"
+              onerror="this.onerror=null;this.src='/uploads/logo.png';"
+            >
             <% if (product.featured) { %>
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-2 rounded-full text-sm font-semibold">
                 Featured
               </div>
             <% } %>
           </div>
+
+          <!-- Extra thumbnails (small containers side-by-side under main image) -->
+          <% if (typeof imageCount === 'number' && imageCount > 1) { %>
+            <div class="mt-4 flex gap-3 justify-center">
+              <% for (var i = 1; i < imageCount; i++) { %>
+                <button
+                  type="button"
+                  class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden border border-gray-200 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/60 group bg-white flex items-center justify-center"
+                  onclick="swapMainImage(this)"
+                >
+                  <img
+                    src="/api/products/<%= product._id %>/image/<%= i %>"
+                    alt="<%= product.name %> extra image <%= i + 1 %>"
+                    class="w-full h-full object-cover group-hover:opacity-90"
+                    referrerpolicy="no-referrer"
+                    onerror="this.onerror=null;this.src='/uploads/logo.png';"
+                  >
+                </button>
+              <% } %>
+            </div>
+          <% } %>
         </div>
 
         <!-- Product Info -->
@@ -36,24 +66,52 @@
             </span>
           </div>
           
-          <h1 class="text-4xl font-bold text-gray-800 mb-4"><%= product.name %></h1>
+          <h1 class="text-4xl font-bold text-gray-800 mb-4"><%= isAr && product.nameAr ? product.nameAr : product.name %></h1>
           
+          <% var hasDiscount = (typeof product.discountPercent === 'number' && product.discountPercent > 0); %>
+          <% var finalPrice = hasDiscount ? (product.price * (1 - product.discountPercent / 100)) : product.price; %>
           <div class="mb-6">
-            <span class="text-4xl font-bold text-primary">$<%= product.price.toFixed(2) %></span>
+            <div class="flex items-baseline gap-3">
+              <span class="text-4xl font-bold text-primary">$<%= finalPrice.toFixed(2) %></span>
+              <% if (hasDiscount) { %>
+                <span class="text-lg line-through text-gray-400">$<%= product.price.toFixed(2) %></span>
+                <span class="inline-flex items-center px-2 py-1 rounded-full bg-red-100 text-red-600 text-xs font-semibold">
+                  -<%= product.discountPercent %>%
+                </span>
+              <% } %>
+            </div>
           </div>
 
           <div class="mb-6">
-            <h3 class="text-xl font-bold text-gray-800 mb-3">Description</h3>
-            <p class="text-gray-600 leading-relaxed"><%= product.description %></p>
+            <h3 class="text-xl font-bold text-gray-800 mb-3"><%= isAr ? t.product.description : t.product.description %></h3>
+            <p class="text-gray-600 leading-relaxed"><%= isAr && product.descriptionAr ? product.descriptionAr : product.description %></p>
           </div>
+
+          <% if (typeof hasPdf !== 'undefined' && hasPdf) { %>
+            <div class="mb-6">
+              <a
+                href="/api/products/<%= product._id %>/pdf"
+                target="_blank"
+                class="inline-flex items-center px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition text-sm font-semibold"
+              >
+                <i class="fas fa-file-pdf mr-2"></i>
+                Download product PDF
+              </a>
+            </div>
+          <% } %>
 
           <div class="mb-6">
             <div class="flex items-center space-x-4">
               <div class="flex items-center">
                 <i class="fas fa-box text-primary mr-2"></i>
                 <span class="text-gray-600">
-                  Stock: <span class="font-semibold <%= product.stock > 0 ? 'text-green-600' : 'text-red-600' %>">
-                    <%= product.stock > 0 ? product.stock + ' available' : 'Out of stock' %>
+                  <%= t.product.stock.label %>
+                  <span class="font-semibold <%= product.stock > 0 ? 'text-green-600' : 'text-red-600' %>">
+                    <% if (product.stock > 0) { %>
+                      <%= product.stock %> <%= t.product.stock.availableSuffix %>
+                    <% } else { %>
+                      <%= t.product.stock.outOfStock %>
+                    <% } %>
                   </span>
                 </span>
               </div>
@@ -67,14 +125,14 @@
               data-id="<%= product._id %>"
               data-name="<%= product.name %>"
               data-price="<%= product.price %>"
-              data-image-url="<%= product.imageUrl %>"
+              data-image-url="/api/products/<%= product._id %>/image/0"
             >
               <i class="fas fa-shopping-cart mr-2"></i>
-              Add to Cart
+              <%= t.product.actions.addToCart %>
             </button>
             <a href="/contact" class="flex-1 border-2 border-primary text-primary px-8 py-4 rounded-lg font-semibold hover:bg-primary hover:text-white transition text-center">
               <i class="fas fa-envelope mr-2"></i>
-              Inquire Now
+              <%= t.product.actions.inquire %>
             </a>
           </div>
         </div>
@@ -84,20 +142,32 @@
     <!-- Related Products -->
     <% if (relatedProducts && relatedProducts.length > 0) { %>
       <div>
-        <h2 class="text-3xl font-bold text-gray-800 mb-8">Related Products</h2>
+        <h2 class="text-3xl font-bold text-gray-800 mb-8"><%= t.product.relatedTitle %></h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <% relatedProducts.forEach(relatedProduct => { %>
             <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-2">
               <div class="relative h-48 overflow-hidden">
-                <img src="<%= relatedProduct.imageUrl %>" alt="<%= relatedProduct.name %>" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">
+                <img src="/api/products/<%= relatedProduct._id %>/image/0" alt="<%= relatedProduct.name %>" class="w-full h-full object-cover" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/uploads/logo.png';">
               </div>
               <div class="p-4">
-                <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-1"><%= relatedProduct.name %></h3>
-                <p class="text-gray-600 text-sm mb-3 line-clamp-2"><%= relatedProduct.description %></p>
+                <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-1"><%= isAr && relatedProduct.nameAr ? relatedProduct.nameAr : relatedProduct.name %></h3>
+                <p class="text-gray-600 text-sm mb-3 line-clamp-2"><%= isAr && relatedProduct.descriptionAr ? relatedProduct.descriptionAr : relatedProduct.description %></p>
+                <% var rpHasDiscount = (typeof relatedProduct.discountPercent === 'number' && relatedProduct.discountPercent > 0); %>
+                <% var rpFinalPrice = rpHasDiscount ? (relatedProduct.price * (1 - relatedProduct.discountPercent / 100)) : relatedProduct.price; %>
                 <div class="flex justify-between items-center">
-                  <span class="text-xl font-bold text-primary">$<%= relatedProduct.price.toFixed(2) %></span>
+                  <div class="flex flex-col">
+                    <span class="text-xl font-bold text-primary">$<%= rpFinalPrice.toFixed(2) %></span>
+                    <% if (rpHasDiscount) { %>
+                      <div class="flex items-center gap-2 text-xs mt-1">
+                        <span class="line-through text-gray-400">$<%= relatedProduct.price.toFixed(2) %></span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold">
+                          -<%= relatedProduct.discountPercent %>%
+                        </span>
+                      </div>
+                    <% } %>
+                  </div>
                   <a href="/products/<%= relatedProduct._id %>" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition text-sm">
-                    View
+                    <%= t.product.relatedView %>
                   </a>
                 </div>
               </div>
@@ -118,6 +188,22 @@
       imageUrl: button.getAttribute('data-image-url')
     };
     addToCart(product);
+  }
+
+  // Swap the main image with the clicked thumbnail, without changing container size
+  function swapMainImage(button) {
+    var main = document.getElementById('mainProductImage');
+    if (!main || !button) return;
+
+    var thumbImg = button.querySelector('img');
+    if (!thumbImg) return;
+
+    var mainSrc = main.src;
+    var thumbSrc = thumbImg.src;
+
+    // Swap sources so the previous main image moves down into the thumbnail slot
+    main.src = thumbSrc;
+    thumbImg.src = mainSrc;
   }
 </script>
 
