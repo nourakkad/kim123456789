@@ -18,7 +18,6 @@ const customerRoutes = require('./routes/customerRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
-const serviceRoutes = require('./routes/serviceRoutes');
 const agentRoutes = require('./routes/agentRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const settingsController = require('./controllers/settingsController');
@@ -67,7 +66,6 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/services', serviceRoutes);
 app.use('/api/agents', agentRoutes);
 app.get('/api/settings', settingsController.getSettings);
 app.put('/api/settings', protect, settingsController.updateSettings);
@@ -88,7 +86,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📊 Admin Dashboard: http://localhost:${PORT}/admin`);
