@@ -94,15 +94,19 @@
                 <!-- Contact Information -->
                 <h3 class="card-title">Contact Information</h3>
                 <div class="row">
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Phone</label>
+                  <div class="col-md-3 mb-3">
+                    <label class="form-label">Phone (Mobile)</label>
                     <input type="text" class="form-control" id="phone" value="<%= settings.phone %>">
                   </div>
-                  <div class="col-md-4 mb-3">
+                  <div class="col-md-3 mb-3">
+                    <label class="form-label">Line Number</label>
+                    <input type="text" class="form-control" id="lineNumber" value="<%= settings.lineNumber || '' %>">
+                  </div>
+                  <div class="col-md-3 mb-3">
                     <label class="form-label">Business Hours (EN)</label>
                     <input type="text" class="form-control" id="businessHours" value="<%= settings.businessHours %>">
                   </div>
-                  <div class="col-md-4 mb-3">
+                  <div class="col-md-3 mb-3">
                     <label class="form-label">Business Hours (AR)</label>
                     <input type="text" class="form-control" id="businessHoursAr" value="<%= settings.businessHoursAr || '' %>">
                   </div>
@@ -218,6 +222,7 @@
         heroHeadingAr: document.getElementById('heroHeadingAr').value,
         email: document.getElementById('email').value,
         phone: document.getElementById('phone').value,
+        lineNumber: document.getElementById('lineNumber').value,
         address: document.getElementById('address').value,
         addressAr: document.getElementById('addressAr').value,
         businessHours: document.getElementById('businessHours').value,

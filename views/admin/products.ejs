@@ -92,9 +92,18 @@
                 <input type="number" class="form-control" id="price" step="0.01" min="0" required>
               </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label required">Category</label>
-                <select class="form-select" id="category" required>
+                <label class="form-label required">Main Category</label>
+                <select class="form-select" id="mainCategory" required>
                   <option value="">Select Category</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3 d-none" id="subCategoryCol">
+                <label class="form-label">Subcategory (optional)</label>
+                <select class="form-select" id="subCategory">
+                  <option value="">No Subcategory</option>
                 </select>
               </div>
             </div>
@@ -149,6 +158,8 @@
   <script>
     let editMode = false;
     let modal = null;
+    let productCategories = [];
+    let productChildrenByParent = {};
     try {
       if (window.bootstrap && document.getElementById('productModal')) {
         modal = new window.bootstrap.Modal(document.getElementById('productModal'));
@@ -180,23 +191,86 @@
         const response = await fetch('/api/categories');
         const data = await response.json();
         if (response.ok && data.success) {
-          const select = document.getElementById('category');
-          const current = select.value;
-          select.innerHTML = '<option value="">Select Category</option>';
-          (data.data || []).forEach(c => {
-            if (c.isActive) {
-              const opt = document.createElement('option');
-              opt.value = c.name;
-              opt.textContent = c.name;
-              select.appendChild(opt);
+          productCategories = (data.data || []).filter(c => c.isActive);
+          productChildrenByParent = {};
+
+          productCategories.forEach(c => {
+            if (c.parentId) {
+              const key = String(c.parentId);
+              if (!productChildrenByParent[key]) productChildrenByParent[key] = [];
+              productChildrenByParent[key].push(c);
             }
           });
-          if (current) select.value = current;
+
+          const mainSelect = document.getElementById('mainCategory');
+          const subSelect = document.getElementById('subCategory');
+          const subCol = document.getElementById('subCategoryCol');
+          if (!mainSelect) return;
+
+          const currentMain = mainSelect.value;
+          mainSelect.innerHTML = '<option value="">Select Category</option>';
+
+          // Only top-level categories in main selector
+          productCategories
+            .filter(c => !c.parentId)
+            .forEach(c => {
+              const opt = document.createElement('option');
+              opt.value = c._id;
+              opt.textContent = c.name;
+              mainSelect.appendChild(opt);
+            });
+
+          if (currentMain) {
+            mainSelect.value = currentMain;
+          }
+
+          if (subSelect) {
+            subSelect.innerHTML = '<option value="">No Subcategory</option>';
+          }
+          if (subCol) {
+            subCol.classList.add('d-none');
+          }
         }
       } catch (e) {
         console.error('Failed to load categories', e);
       }
     }
+
+    function updateSubcategoryOptions() {
+      const mainSelect = document.getElementById('mainCategory');
+      const subSelect = document.getElementById('subCategory');
+      const subCol = document.getElementById('subCategoryCol');
+      if (!mainSelect || !subSelect || !subCol) return;
+
+      const mainId = mainSelect.value;
+      subSelect.innerHTML = '<option value="">No Subcategory</option>';
+
+      if (!mainId) {
+        subCol.classList.add('d-none');
+        return;
+      }
+
+      const children = productChildrenByParent[String(mainId)] || [];
+      if (!children.length) {
+        subCol.classList.add('d-none');
+        return;
+      }
+
+      children.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c._id;
+        opt.textContent = c.name;
+        subSelect.appendChild(opt);
+      });
+
+      subCol.classList.remove('d-none');
+    }
+
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'mainCategory') {
+        updateSubcategoryOptions();
+      }
+    });
 
     async function loadProducts() {
       try {
@@ -262,6 +336,12 @@
       document.getElementById('currentImages').innerHTML = '';
       document.getElementById('existingImages').value = '';
       document.getElementById('images').required = true;
+      const mainSelect = document.getElementById('mainCategory');
+      const subSelect = document.getElementById('subCategory');
+      const subCol = document.getElementById('subCategoryCol');
+      if (mainSelect) mainSelect.value = '';
+      if (subSelect) subSelect.value = '';
+      if (subCol) subCol.classList.add('d-none');
       const currentPdf = document.getElementById('currentPdf');
       if (currentPdf) currentPdf.innerHTML = '';
       const pdfInput = document.getElementById('pdf');
@@ -296,7 +376,31 @@
           document.getElementById('description').value = product.description || '';
           document.getElementById('descriptionAr').value = product.descriptionAr || '';
           document.getElementById('price').value = product.price;
-          document.getElementById('category').value = product.category;
+          // Map stored category name back to main/subcategory selection
+          const mainSelect = document.getElementById('mainCategory');
+          const subSelect = document.getElementById('subCategory');
+          const subCol = document.getElementById('subCategoryCol');
+
+          if (productCategories && productCategories.length && mainSelect && subSelect && subCol) {
+            // Find matching category record by name
+            const matched = productCategories.find(c => c.name === product.category);
+            if (matched) {
+              if (matched.parentId) {
+                const parentId = String(matched.parentId);
+                mainSelect.value = parentId;
+                updateSubcategoryOptions();
+                subSelect.value = matched._id;
+                subCol.classList.remove('d-none');
+              } else {
+                mainSelect.value = matched._id;
+                updateSubcategoryOptions();
+                subSelect.value = '';
+              }
+            } else {
+              mainSelect.value = '';
+              updateSubcategoryOptions();
+            }
+          }
           document.getElementById('stock').value = product.stock;
           document.getElementById('discountPercent').value = product.discountPercent || 0;
           document.getElementById('featured').checked = product.featured;
@@ -349,7 +453,30 @@
       formData.append('description', document.getElementById('description').value);
       formData.append('descriptionAr', document.getElementById('descriptionAr').value);
       formData.append('price', document.getElementById('price').value);
-      formData.append('category', document.getElementById('category').value);
+
+      // Derive final category name based on main + optional subcategory
+      const mainSelect = document.getElementById('mainCategory');
+      const subSelect = document.getElementById('subCategory');
+      let finalCategoryName = '';
+
+      if (mainSelect && productCategories && productCategories.length) {
+        const mainId = mainSelect.value;
+        if (mainId) {
+          const mainCat = productCategories.find(c => String(c._id) === String(mainId));
+          let cat = mainCat || null;
+
+          if (subSelect && subSelect.value) {
+            const subCat = productCategories.find(c => String(c._id) === String(subSelect.value));
+            if (subCat) cat = subCat;
+          }
+
+          if (cat) {
+            finalCategoryName = cat.name;
+          }
+        }
+      }
+
+      formData.append('category', finalCategoryName);
       formData.append('stock', document.getElementById('stock').value);
       formData.append('featured', document.getElementById('featured').checked);
       formData.append('discountPercent', document.getElementById('discountPercent').value);

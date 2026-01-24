@@ -38,6 +38,11 @@ const agentSchema = new mongoose.Schema(
       trim: true,
       maxlength: [100, 'Phone cannot exceed 100 characters']
     },
+    // Optional logo image URL (stored in /uploads)
+    logo: {
+      type: String,
+      trim: true
+    },
     type: {
       type: String,
       enum: ['regional', 'service', 'opportunity', 'other'],

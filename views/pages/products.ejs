@@ -2,31 +2,29 @@
 <%- include('../partials/navbar') %>
 
 <% const isAr = String(lang || '').toLowerCase() === 'ar'; %>
-<% const categoryLabel = (cat) => {
-  if (!isAr) return cat;
-  switch (String(cat)) {
-    case 'Fuel Station':
-    case 'Fuel Station Equipment':
-      return 'معدات محطات الوقود';
-    case 'LPG Station':
-    case 'LPG Station Equipment':
-      return 'محطات غاز البترول المسال (LPG)';
-    case 'CNG Station':
-      return 'محطات الغاز الطبيعي المضغوط (CNG)';
-    case 'LNG Station':
-      return 'محطات الغاز الطبيعي المسال (LNG)';
-    case 'EV Charger':
-    case 'EV Chargers':
-      return 'شواحن السيارات الكهربائية';
-    case 'Station Automation System':
-    case 'Station Automation':
-      return 'أتمتة المحطات';
-    case 'Adblue':
-    case 'AdBlue Solutions':
-      return 'حلول AdBlue';
-    default:
-      return cat;
+<% const categoryLabel = (catName, catArName) => {
+  if (!isAr) return catName;
+  if (catArName && String(catArName).trim().length) return catArName;
+
+  if (typeof categoriesTree !== 'undefined' && categoriesTree && catName) {
+    const list = categoriesTree || [];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (c.name === catName && c.nameAr && String(c.nameAr).trim().length) {
+        return c.nameAr;
+      }
+      if (Array.isArray(c.children)) {
+        for (let j = 0; j < c.children.length; j++) {
+          const sub = c.children[j];
+          if (sub.name === catName && sub.nameAr && String(sub.nameAr).trim().length) {
+            return sub.nameAr;
+          }
+        }
+      }
+    }
   }
+
+  return catName;
 }; %>
 <!-- Page Header -->
 <section class="bg-gradient-to-r from-primary to-secondary text-white py-16">
@@ -61,15 +59,44 @@
         </form>
 
         <!-- Category Filter -->
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="/products" class="px-4 py-2 rounded-lg <%= currentCategory === '' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
+        <div class="flex items-center gap-2 flex-wrap" id="products-filter-bar">
+          <a href="/products" class="px-4 py-2 rounded-lg <%= currentCategory === '' ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
             <%= t.products.filterAll %>
           </a>
-          <% categories.forEach(category => { %>
-            <a href="/products?category=<%= category %>" class="px-4 py-2 rounded-lg <%= currentCategory === category ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
-              <%= categoryLabel(category) %>
-            </a>
-          <% }) %>
+          <% if (typeof categoriesTree !== 'undefined' && categoriesTree && categoriesTree.length) { %>
+            <% categoriesTree.forEach(function(cat) { 
+                 const hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
+                 const isActiveParent = currentCategory === cat.name;
+                 const catText = categoryLabel(cat.name, cat.nameAr);
+            %>
+              <div class="inline-block">
+                <a
+                  href="<%= hasChildren ? 'javascript:void(0)' : '/products?category=' + encodeURIComponent(cat.name) %>"
+                  class="px-4 py-2 rounded-lg <%= isActiveParent ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition inline-flex items-center gap-2 products-filter-parent"
+                  data-cat-name="<%= cat.name %>"
+                  data-has-children="<%= hasChildren ? '1' : '0' %>">
+                  <span><%= catText %></span>
+                  <% if (hasChildren) { %>
+                    <i class="fas fa-chevron-down text-xs opacity-70 products-filter-icon"></i>
+                  <% } %>
+                </a>
+                <% if (hasChildren) { %>
+                  <div
+                    class="products-filter-submenu <%= isAr ? 'mt-2 mr-2 border-r border-gray-200 pr-3' : 'mt-2 ml-2 border-l border-gray-200 pl-3' %> space-y-0.5 hidden"
+                    data-cat-name="<%= cat.name %>">
+                    <% cat.children.forEach(function(sub) { 
+                         const isActiveSub = currentCategory === sub.name;
+                         const subText = categoryLabel(sub.name, sub.nameAr);
+                    %>
+                      <a href="/products?category=<%= sub.name %>" class="block py-1 text-sm rounded <%= isActiveSub ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100 hover:text-primary' %>">
+                        <%= subText %>
+                      </a>
+                    <% }) %>
+                  </div>
+                <% } %>
+              </div>
+            <% }) %>
+          <% } %>
         </div>
       </div>
     </div>
@@ -89,7 +116,7 @@
                 </div>
               <% } %>
               <div class="absolute top-2 left-2 bg-primary text-white px-2 py-1 rounded-full text-xs">
-                <%= categoryLabel(product.category) %>
+                <%= product.category ? categoryLabel(product.category, null) : '' %>
               </div>
             </div>
             <div class="p-4">
@@ -162,4 +189,67 @@
 </section>
 
 <%- include('../partials/footer') %>
+
+<script>
+  // Click behavior: if a category has subcategories, clicking its pill toggles the submenu instead of navigating
+  (function() {
+    const bar = document.getElementById('products-filter-bar');
+    if (!bar) return;
+
+    bar.addEventListener('click', function(e) {
+      const parentLink = e.target.closest('.products-filter-parent');
+      if (!parentLink || !bar.contains(parentLink)) return;
+
+      const hasChildren = parentLink.getAttribute('data-has-children') === '1';
+      if (!hasChildren) {
+        // Normal navigation for categories without children
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const catName = parentLink.getAttribute('data-cat-name');
+      if (!catName) return;
+
+      const safeName = catName.replace(/"/g, '\\"');
+      const submenu = bar.querySelector('.products-filter-submenu[data-cat-name="' + safeName + '"]');
+      if (!submenu) return;
+
+      const isOpening = submenu.classList.contains('hidden');
+
+      // Close all other submenus and reset their parents
+      bar.querySelectorAll('.products-filter-submenu').forEach(function(sm) {
+        if (sm !== submenu) sm.classList.add('hidden');
+      });
+      bar.querySelectorAll('.products-filter-parent').forEach(function(link) {
+        link.classList.remove('bg-primary', 'text-white');
+        link.classList.remove('ring-2', 'ring-primary/40');
+        link.classList.add('bg-gray-200', 'text-gray-700');
+        const iconEl = link.querySelector('.products-filter-icon');
+        if (iconEl) iconEl.classList.remove('rotate-180', 'text-primary');
+      });
+
+      // Toggle current submenu + visual state
+      if (isOpening) {
+        submenu.classList.remove('hidden');
+        parentLink.classList.remove('bg-gray-200', 'text-gray-700');
+        parentLink.classList.add('bg-primary', 'text-white', 'ring-2', 'ring-primary/40');
+      } else {
+        submenu.classList.add('hidden');
+        parentLink.classList.remove('bg-primary', 'text-white', 'ring-2', 'ring-primary/40');
+        parentLink.classList.add('bg-gray-200', 'text-gray-700');
+      }
+
+      const icon = parentLink.querySelector('.products-filter-icon');
+      if (icon) {
+        if (isOpening) {
+          icon.classList.add('rotate-180', 'text-primary');
+        } else {
+          icon.classList.remove('rotate-180', 'text-primary');
+        }
+      }
+    });
+  })();
+</script>
 

@@ -48,6 +48,11 @@ const settingsSchema = new mongoose.Schema({
     type: String,
     default: '+1234567890'
   },
+  // Optional second line (e.g., landline or hotline)
+  lineNumber: {
+    type: String,
+    trim: true
+  },
   address: {
     type: String,
     default: '123 Main Street, City, Country'

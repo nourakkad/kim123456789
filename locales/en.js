@@ -215,7 +215,7 @@ module.exports = {
     story: {
       heading: 'Our Story',
       introPrefix: 'Welcome to',
-      brandHeading: 'Al-Qimma Fuel Station Services (Est. 2002)',
+      brandHeading: 'KMA Fuel Station Services (Est. 2002)',
       labels: {
         pioneering: 'Pioneering & Patents:',
         market: 'Market Leadership:',
@@ -385,6 +385,7 @@ module.exports = {
       heading: 'Get in Touch',
       addressLabel: 'Address',
       phoneLabel: 'Phone',
+      lineLabel: 'Line Number',
       emailLabel: 'Email',
       hoursLabel: 'Business Hours'
     },

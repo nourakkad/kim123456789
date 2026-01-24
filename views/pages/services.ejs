@@ -12,40 +12,97 @@
   </div>
 </section>
 
-<!-- Services Content -->
-<section class="py-16 bg-gray-50">
-  <div class="container mx-auto px-4 max-w-6xl">
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="bg-white rounded-xl shadow-lg p-8">
-        <div class="text-primary text-3xl mb-4">
-          <i class="fas fa-drafting-compass"></i>
-        </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-3"><%= t.services.cards.design.title %></h2>
-        <p class="text-gray-600 text-sm">
-          <%= t.services.cards.design.body %>
-        </p>
+<!-- Services Content (data-driven) -->
+<section class="py-14 md:py-16 bg-gray-50">
+  <div class="container mx-auto px-4 max-w-6xl space-y-10 md:space-y-12">
+    <% if (selectedService) { %>
+      <% const parentTitle = isAr && selectedService.nameAr ? selectedService.nameAr : selectedService.name; %>
+      <% const parentDesc = isAr && selectedService.descriptionAr ? selectedService.descriptionAr : selectedService.description; %>
+
+      <div class="mb-6 md:mb-8">
+        <a href="/services" class="inline-flex items-center text-sm font-medium text-primary hover:text-secondary transition">
+          <% if (!isAr) { %>
+            <i class="fas fa-arrow-left mr-2"></i> Back to all services
+          <% } else { %>
+            <i class="fas fa-arrow-right ml-2"></i> العودة إلى جميع الخدمات
+          <% } %>
+        </a>
       </div>
 
-      <div class="bg-white rounded-xl shadow-lg p-8">
-        <div class="text-secondary text-3xl mb-4">
-          <i class="fas fa-tools"></i>
+      <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 lg:p-10 mb-6 md:mb-8">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-3"><%= parentTitle %></h2>
+            <% if (parentDesc) { %>
+              <p class="text-gray-600 text-base leading-relaxed"><%= parentDesc %></p>
+            <% } %>
+          </div>
+          <div class="hidden md:flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 text-primary text-2xl">
+            <i class="fas fa-cogs"></i>
+          </div>
         </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-3"><%= t.services.cards.installation.title %></h2>
-        <p class="text-gray-600 text-sm">
-          <%= t.services.cards.installation.body %>
-        </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow-lg p-8">
-        <div class="text-accent text-3xl mb-4">
-          <i class="fas fa-headset"></i>
+      <% if (subServices && subServices.length) { %>
+        <div class="grid md:grid-cols-3 gap-5 md:gap-6">
+          <% subServices.forEach(function(sub) {
+               const subTitle = isAr && sub.nameAr ? sub.nameAr : sub.name;
+               const subDesc = isAr && sub.descriptionAr ? sub.descriptionAr : sub.description;
+          %>
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+              <h3 class="text-xl font-semibold text-gray-800 mb-2"><%= subTitle %></h3>
+              <% if (subDesc) { %>
+                <p class="text-gray-600 text-sm leading-relaxed"><%= subDesc %></p>
+              <% } %>
+            </div>
+          <% }) %>
         </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-3"><%= t.services.cards.afterSales.title %></h2>
-        <p class="text-gray-600 text-sm">
-          <%= t.services.cards.afterSales.body %>
+      <% } else { %>
+        <div class="text-center py-12">
+          <h3 class="text-xl font-semibold text-gray-700 mb-2">
+            <%= isAr ? 'لا توجد خدمات فرعية لهذا القسم حالياً.' : 'There are no sub-services for this category yet.' %>
+          </h3>
+        </div>
+      <% } %>
+    <% } else if (serviceTree && serviceTree.length) { %>
+      <div class="space-y-6 md:space-y-8">
+        <% serviceTree.forEach(function(svc) { 
+             const title = isAr && svc.nameAr ? svc.nameAr : svc.name;
+             const desc = isAr && svc.descriptionAr ? svc.descriptionAr : svc.description;
+             const hasChildren = Array.isArray(svc.children) && svc.children.length > 0;
+        %>
+          <div id="service-<%= svc._id %>" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 lg:p-10">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2"><%= title %></h2>
+                <% if (desc) { %>
+                  <p class="text-gray-600 text-sm leading-relaxed mb-4"><%= desc %></p>
+                <% } %>
+                <% if (hasChildren) { %>
+                  <a href="/services?parent=<%= svc._id %>" class="inline-flex items-center text-sm font-semibold text-primary hover:text-secondary transition">
+                    <%= isAr ? 'عرض التفاصيل والخدمات الفرعية' : 'View details & sub-services' %>
+                    <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                  </a>
+                <% } %>
+              </div>
+              <div class="hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary text-2xl">
+                <i class="fas fa-cogs"></i>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="text-center py-16">
+        <i class="fas fa-tools text-6xl text-gray-300 mb-4"></i>
+        <h2 class="text-2xl font-bold text-gray-700 mb-3">
+          <%= isAr ? 'لم يتم إعداد الخدمات بعد' : 'Services are not configured yet.' %>
+        </h2>
+        <p class="text-gray-500 mb-6">
+          <%= isAr ? 'يرجى التواصل مع الإدارة لإضافة الخدمات من لوحة التحكم.' : 'Please contact the administrator to add services from the admin panel.' %>
         </p>
       </div>
-    </div>
+    <% } %>
 
     <div class="mt-16 text-center">
       <h2 class="text-3xl font-bold text-gray-800 mb-4"><%= t.services.cta.title %></h2>
@@ -61,5 +118,4 @@
 </section>
 
 <%- include('../partials/footer') %>
-
 

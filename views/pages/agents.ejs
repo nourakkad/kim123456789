@@ -19,13 +19,25 @@
       <div class="grid gap-8 md:grid-cols-3">
         <% agents.forEach(function(agent) { %>
           <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-gray-800"><%= agent.name %></h2>
-              <% if (agent.tag) { %>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
-                  <%= agent.tag %>
-                </span>
+            <div class="flex items-start gap-4 mb-4">
+              <% if (agent.logo) { %>
+                <div class="flex-shrink-0 w-16 h-16 rounded-full border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center">
+                  <img src="<%= agent.logo %>" alt="<%= agent.name %>" class="w-full h-full object-contain" onerror="this.style.display='none';">
+                </div>
               <% } %>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-xl font-bold text-gray-800"><%= agent.name %></h2>
+                  <% if (agent.tag) { %>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                      <%= agent.tag %>
+                    </span>
+                  <% } %>
+                </div>
+                <% if (agent.role) { %>
+                  <p class="text-sm text-gray-500 mt-1"><%= agent.role %></p>
+                <% } %>
+              </div>
             </div>
             <% if (agent.description) { %>
               <p class="text-gray-600 text-sm mb-4">

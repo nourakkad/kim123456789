@@ -10,7 +10,8 @@
     "seed": "node scripts/seed.js",
     "seed:products": "node scripts/seed_products.js",
     "build:css": "tailwindcss -i ./assets/tailwind.css -o ./public/css/tailwind.css --minify",
-    "watch:css": "tailwindcss -i ./assets/tailwind.css -o ./public/css/tailwind.css --watch"
+    "watch:css": "tailwindcss -i ./assets/tailwind.css -o ./public/css/tailwind.css --watch",
+    "reset:admins": "node scripts/reset-admin-passwords.js"
   },
   "keywords": [
     "express",

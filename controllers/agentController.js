@@ -97,6 +97,11 @@ exports.createAgent = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Name is required' });
     }
 
+    let logoUrl = '';
+    if (req.file && req.file.filename) {
+      logoUrl = '/uploads/' + req.file.filename;
+    }
+
     const agent = await Agent.create({
       name: name.trim(),
       role: role || '',
@@ -105,6 +110,7 @@ exports.createAgent = async (req, res) => {
       location: location || '',
       email: email || '',
       phone: phone || '',
+      logo: logoUrl,
       type: type && ['regional', 'service', 'opportunity', 'other'].includes(type) ? type : 'regional',
       order: typeof order !== 'undefined' ? order : 0,
       isActive: typeof isActive !== 'undefined' ? isActive === true || isActive === 'true' : true
@@ -145,6 +151,11 @@ exports.updateAgent = async (req, res) => {
     if (location !== undefined) agent.location = location;
     if (email !== undefined) agent.email = email;
     if (phone !== undefined) agent.phone = phone;
+
+    // Optional logo update
+    if (req.file && req.file.filename) {
+      agent.logo = '/uploads/' + req.file.filename;
+    }
     if (type && ['regional', 'service', 'opportunity', 'other'].includes(type)) {
       agent.type = type;
     }

@@ -79,6 +79,21 @@ router.get('/gallery', async (req, res) => {
   }
 });
 
+// Services management page
+router.get('/services', async (req, res) => {
+  try {
+    res.render('admin/services', {
+      title: 'Manage Services'
+    });
+  } catch (error) {
+    console.error('Services page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading services page'
+    });
+  }
+});
+
 // Agents management page
 router.get('/agents', async (req, res) => {
   try {

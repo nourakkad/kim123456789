@@ -387,7 +387,8 @@ module.exports = {
     info: {
       heading: 'تواصل معنا',
       addressLabel: 'العنوان',
-      phoneLabel: 'الهاتف',
+      phoneLabel: 'الهاتف المحمول',
+      lineLabel: 'رقم الخط',
       emailLabel: 'البريد الإلكتروني',
       hoursLabel: 'ساعات العمل'
     },

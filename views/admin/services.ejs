@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Admin</title>
+  
+  <!-- Tabler CSS (self-hosted) -->
+  <link href="/vendor/tabler/css/tabler.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/iconfont/tabler-icons.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+    <%- include('partials/header') %>
+    <%- include('partials/sidebar') %>
+
+    <div class="page-wrapper">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="row g-2 align-items-center">
+            <div class="col">
+              <h2 class="page-title">Manage Services</h2>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary" type="button" onclick="openCreateServiceModal()">
+                <i class="ti ti-plus me-1"></i> Add Service
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <div class="card">
+            <div class="card-body">
+              <div id="servicesContainer">
+                <div class="text-center py-5">
+                  <div class="spinner-border" role="status"></div>
+                  <p class="mt-2">Loading services...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal fade" id="serviceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="serviceModalTitle">Add Service</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="serviceForm">
+          <div class="modal-body">
+            <input type="hidden" id="serviceId">
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Name (EN)</label>
+                <input type="text" class="form-control" id="serviceName" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Name (AR)</label>
+                <input type="text" class="form-control" id="serviceNameAr">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Parent Service (optional)</label>
+                <select class="form-select" id="serviceParent">
+                  <option value="">Top-level</option>
+                </select>
+                <small class="form-hint">Use this to create sub-services under a main service.</small>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label class="form-label">Order</label>
+                <input type="number" class="form-control" id="serviceOrder" value="0" min="0">
+              </div>
+              <div class="col-md-3 mb-3">
+                <label class="form-label">Active</label>
+                <div class="form-check form-switch mt-2">
+                  <input class="form-check-input" type="checkbox" id="serviceIsActive" checked>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description (EN)</label>
+              <textarea class="form-control" id="serviceDescription" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description (AR)</label>
+              <textarea class="form-control" id="serviceDescriptionAr" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="serviceSubmitBtn">Save Service</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle -->
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- Tabler JS -->
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+
+  <script>
+    let serviceEditMode = false;
+    let serviceModal = null;
+    let serviceItems = [];
+
+    try {
+      if (window.bootstrap && document.getElementById('serviceModal')) {
+        serviceModal = new window.bootstrap.Modal(document.getElementById('serviceModal'));
+      }
+    } catch (e) {
+      console.error('Bootstrap modal not available for services:', e);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadServices();
+    });
+
+    async function loadServices() {
+      try {
+        const response = await fetch('/api/services', { credentials: 'same-origin' });
+        const data = await response.json();
+        if (response.ok && data.success) {
+          serviceItems = data.data || [];
+          renderServicesTable();
+          populateServiceParentOptions();
+        } else {
+          document.getElementById('servicesContainer').innerHTML = '<div class="alert alert-warning">Failed to load services.</div>';
+        }
+      } catch (error) {
+        console.error('Error loading services:', error);
+        document.getElementById('servicesContainer').innerHTML = '<div class="alert alert-danger">Error loading services</div>';
+      }
+    }
+
+    function renderServicesTable() {
+      const container = document.getElementById('servicesContainer');
+      if (!serviceItems.length) {
+        container.innerHTML = '<div class="text-center py-4"><p>No services yet. Create your first service!</p></div>';
+        return;
+      }
+
+      let html = '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Order</th><th>Name</th><th>Parent</th><th>Status</th><th>Description</th><th>Actions</th></tr></thead><tbody>';
+
+      serviceItems.forEach((s) => {
+        const desc = s.description || '';
+        const shortDesc = desc.length > 80 ? (desc.substring(0, 77) + '...') : desc;
+        html += `
+          <tr>
+            <td>${s.order ?? 0}</td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.parentName || '-'}</td>
+            <td>${s.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}</td>
+            <td>${shortDesc || '<span class="text-muted">-</span>'}</td>
+            <td>
+              <button class="btn btn-sm btn-primary me-1" onclick="editService('${s._id}')"><i class="ti ti-edit"></i></button>
+              <button class="btn btn-sm btn-danger" onclick="deleteService('${s._id}', '${s.name}', ${s.hasChildren ? 'true' : 'false'})"><i class="ti ti-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }
+
+    function populateServiceParentOptions(selectedId) {
+      const select = document.getElementById('serviceParent');
+      if (!select) return;
+
+      const currentServiceId = document.getElementById('serviceId').value;
+
+      let options = '<option value="">Top-level</option>';
+      serviceItems
+        .filter((s) => !s.parentId && s._id !== currentServiceId)
+        .forEach((s) => {
+          options += `<option value="${s._id}">${s.name}</option>`;
+        });
+
+      select.innerHTML = options;
+      if (selectedId) {
+        select.value = selectedId;
+      }
+    }
+
+    function openCreateServiceModal() {
+      serviceEditMode = false;
+      document.getElementById('serviceModalTitle').textContent = 'Add Service';
+      document.getElementById('serviceForm').reset();
+      document.getElementById('serviceId').value = '';
+      document.getElementById('serviceOrder').value = 0;
+      document.getElementById('serviceIsActive').checked = true;
+      populateServiceParentOptions();
+      if (serviceModal) {
+        serviceModal.show();
+      }
+    }
+
+    async function editService(id) {
+      const item = serviceItems.find((s) => s._id === id);
+      if (!item) return;
+
+      serviceEditMode = true;
+      document.getElementById('serviceModalTitle').textContent = 'Edit Service';
+      document.getElementById('serviceId').value = item._id;
+      document.getElementById('serviceName').value = item.name || '';
+      document.getElementById('serviceNameAr').value = item.nameAr || '';
+      document.getElementById('serviceDescription').value = item.description || '';
+      document.getElementById('serviceDescriptionAr').value = item.descriptionAr || '';
+      document.getElementById('serviceOrder').value = item.order || 0;
+      document.getElementById('serviceIsActive').checked = !!item.isActive;
+      populateServiceParentOptions(item.parentId || '');
+
+      if (serviceModal) {
+        serviceModal.show();
+      }
+    }
+
+    document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('serviceId').value;
+      const name = document.getElementById('serviceName').value.trim();
+      const nameAr = document.getElementById('serviceNameAr').value.trim();
+      const description = document.getElementById('serviceDescription').value.trim();
+      const descriptionAr = document.getElementById('serviceDescriptionAr').value.trim();
+      const order = parseInt(document.getElementById('serviceOrder').value || '0', 10);
+      const isActive = document.getElementById('serviceIsActive').checked;
+      const parent = document.getElementById('serviceParent').value || null;
+
+      if (!name) {
+        alert('Name (EN) is required');
+        return;
+      }
+
+      const btn = document.getElementById('serviceSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+      try {
+        const payload = { name, nameAr, description, descriptionAr, order, isActive, parent };
+        const url = serviceEditMode ? `/api/services/${id}` : '/api/services';
+        const method = serviceEditMode ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          if (serviceModal) serviceModal.hide();
+          await loadServices();
+        } else {
+          alert(data.message || 'Error saving service');
+        }
+      } catch (error) {
+        console.error('Error saving service:', error);
+        alert('Error saving service');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Save Service';
+      }
+    });
+
+    async function deleteService(id, name, hasChildren) {
+      if (hasChildren) {
+        alert('Cannot delete a service that has sub-services.');
+        return;
+      }
+      if (!confirm(`Delete service "${name}"?`)) return;
+
+      try {
+        const response = await fetch(`/api/services/${id}`, {
+          method: 'DELETE',
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+        if (response.ok && data.success) {
+          await loadServices();
+        } else {
+          alert(data.message || 'Error deleting service');
+        }
+      } catch (error) {
+        console.error('Error deleting service:', error);
+        alert('Error deleting service');
+      }
+    }
+  </script>
+</body>
+</html>
+
+

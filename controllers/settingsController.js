@@ -32,7 +32,7 @@ exports.updateSettings = async (req, res) => {
     const allowedFields = [
       'siteName', 'siteDescription', 'siteKeywords', 'logo', 'favicon',
       'siteNameAr', 'siteDescriptionAr', 'siteKeywordsAr',
-      'email', 'phone', 'address', 'facebook', 'twitter', 'instagram',
+      'email', 'phone', 'lineNumber', 'address', 'facebook', 'twitter', 'instagram',
       'linkedin', 'youtube', 'businessHours',
       'addressAr', 'businessHoursAr',
       'heroHeading', 'heroSubheading', 'heroHeadingAr', 'heroSubheadingAr',

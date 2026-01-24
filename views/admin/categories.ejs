@@ -60,8 +60,18 @@
           <div class="modal-body">
             <input type="hidden" id="categoryId">
             <div class="mb-3">
-              <label class="form-label required">Name</label>
+              <label class="form-label required">Name (EN)</label>
               <input type="text" class="form-control" id="name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Name (AR)</label>
+              <input type="text" class="form-control" id="nameAr">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Parent Category (optional)</label>
+              <select class="form-select" id="parentId">
+                <option value="">-- None (Top-level) --</option>
+              </select>
             </div>
             <div class="row">
               <div class="col-md-6 mb-3">
@@ -91,6 +101,7 @@
   <script src="/vendor/tabler/js/tabler.min.js"></script>
   
   <script>
+    let allCategories = [];
     let editMode = false;
     let modal = null;
     try {
@@ -113,7 +124,9 @@
         const data = await response.json();
 
         if (response.ok && data.success) {
-          renderCategories(data.data);
+          allCategories = data.data || [];
+          renderCategories(allCategories);
+          populateParentOptions();
         } else {
           document.getElementById('categoriesContainer').innerHTML = '<div class="alert alert-warning">Failed to load categories.</div>';
         }
@@ -131,13 +144,14 @@
         return;
       }
 
-      let html = '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Order</th><th>Name</th><th>Slug</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+      let html = '<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>Order</th><th>Name</th><th>Parent</th><th>Slug</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
 
       categories.forEach(c => {
         html += `
           <tr>
             <td>${c.order}</td>
             <td><strong>${c.name}</strong></td>
+            <td>${c.parentName ? `<span class="text-muted">${c.parentName}</span>` : '<span class="text-muted">-</span>'}</td>
             <td><span class="text-muted">${c.slug || '-'}</span></td>
             <td>${c.productCount || 0}</td>
             <td>${c.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}</td>
@@ -153,6 +167,25 @@
       container.innerHTML = html;
     }
 
+    function populateParentOptions(selectedId) {
+      const select = document.getElementById('parentId');
+      if (!select) return;
+
+      const currentId = document.getElementById('categoryId').value;
+
+      let options = '<option value=\"\">-- None (Top-level) --</option>';
+      allCategories
+        .filter(c => !c.parentId && c._id !== currentId)
+        .forEach(c => {
+          options += `<option value=\"${c._id}\">${c.name}</option>`;
+        });
+
+      select.innerHTML = options;
+      if (selectedId) {
+        select.value = selectedId;
+      }
+    }
+
     function openCreateModal() {
       editMode = false;
       document.getElementById('modalTitle').textContent = 'Add Category';
@@ -160,6 +193,7 @@
       document.getElementById('categoryId').value = '';
       document.getElementById('order').value = 0;
       document.getElementById('isActive').checked = true;
+      populateParentOptions();
     }
 
     async function editCategory(id) {
@@ -176,8 +210,10 @@
         document.getElementById('modalTitle').textContent = 'Edit Category';
         document.getElementById('categoryId').value = item._id;
         document.getElementById('name').value = item.name;
+        document.getElementById('nameAr').value = item.nameAr || '';
         document.getElementById('order').value = item.order || 0;
         document.getElementById('isActive').checked = !!item.isActive;
+        populateParentOptions(item.parentId || '');
         if (modal) modal.show();
       } catch (error) {
         console.error('Error editing category:', error);
@@ -190,8 +226,10 @@
 
       const id = document.getElementById('categoryId').value;
       const name = document.getElementById('name').value.trim();
+      const nameAr = document.getElementById('nameAr').value.trim();
       const order = parseInt(document.getElementById('order').value || '0', 10);
       const isActive = document.getElementById('isActive').checked;
+      const parentId = document.getElementById('parentId').value || null;
 
       if (!name) {
         alert('Name is required');
@@ -208,14 +246,14 @@
           response = await fetch(`/api/categories/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, order, isActive }),
+            body: JSON.stringify({ name, nameAr, order, isActive, parent: parentId }),
             credentials: 'same-origin'
           });
         } else {
           response = await fetch('/api/categories', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, order, isActive }),
+            body: JSON.stringify({ name, nameAr, order, isActive, parent: parentId }),
             credentials: 'same-origin'
           });
         }

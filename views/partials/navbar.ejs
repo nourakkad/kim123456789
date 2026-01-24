@@ -28,23 +28,99 @@
             <span><%= __isAr ? 'المنتجات' : 'Products' %></span>
             <i class="fas fa-chevron-down ml-2 text-xs"></i>
           </button>
-          <div class="products-menu invisible opacity-0 transition-opacity duration-200 absolute left-0 mt-3 w-72 bg-white shadow-lg rounded-lg border border-gray-100 z-50">
-            <div class="py-2">
-              <a href="/products" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'كل المنتجات' : 'All Products' %></a>
-              <div class="border-t my-1"></div>
-              <a href="/products?category=Fuel%20Station%20Equipment" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'معدات محطات الوقود' : 'Fuel Station Equipment' %></a>
-              <a href="/products?category=LPG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات غاز البترول المسال (LPG)' : 'LPG Station' %></a>
-              <a href="/products?category=CNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات الغاز الطبيعي المضغوط (CNG)' : 'CNG Station' %></a>
-              <a href="/products?category=LNG%20Station" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'محطات الغاز الطبيعي المسال (LNG)' : 'LNG Station' %></a>
-              <a href="/products?category=EV%20Chargers" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'شواحن السيارات الكهربائية' : 'EV Chargers' %></a>
-              <a href="/products?category=Station%20Automation" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'أتمتة المحطات' : 'Station Automation' %></a>
-              <a href="/products?category=AdBlue%20Solutions" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary"><%= __isAr ? 'حلول AdBlue' : 'AdBlue Solutions' %></a>
+          <div class="products-menu invisible opacity-0 transition-opacity duration-200 absolute left-0 mt-3 w-80 bg-white shadow-lg rounded-lg border border-gray-100 z-40 overflow-visible">
+            <div class="py-2 max-h-96 overflow-y-auto">
+              <a href="/products" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary font-semibold">
+                <%= __isAr ? 'كل المنتجات' : 'All Products' %>
+              </a>
+              <div class="border-t my-2"></div>
+              <% if (typeof navCategoriesTree !== 'undefined' && navCategoriesTree && navCategoriesTree.length) { %>
+                <% navCategoriesTree.forEach(function(cat) { 
+                     const hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
+                     const catLabel = (__isAr && cat.nameAr) ? cat.nameAr : cat.name;
+                %>
+                  <div class="px-2 py-1">
+                    <div class="flex items-center justify-between gap-1">
+                      <a href="/products?category=<%= cat.name %>" class="flex-1 block px-2 py-1 text-gray-800 hover:bg-gray-50 hover:text-primary font-medium">
+                        <%= catLabel %>
+                      </a>
+                      <% if (hasChildren) { %>
+                        <button type="button"
+                                class="products-subtoggle w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-primary flex items-center justify-center shadow-sm"
+                                aria-label="Toggle subcategories"
+                                data-cat-id="<%= cat._id %>">
+                          <i class="fas fa-chevron-down text-xs transition-transform duration-150"></i>
+                        </button>
+                      <% } %>
+                    </div>
+                    <% if (hasChildren) { %>
+                      <div class="products-submenu <%= __isAr ? 'mt-1 mr-4 border-r border-gray-100 pr-3' : 'mt-1 ml-4 border-l border-gray-100 pl-3' %> space-y-0.5 hidden"
+                           data-cat-id="<%= cat._id %>">
+                        <% cat.children.forEach(function(sub) {
+                             const subLabel = (__isAr && sub.nameAr) ? sub.nameAr : sub.name;
+                        %>
+                          <a href="/products?category=<%= sub.name %>" class="block py-1 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">
+                            • <%= subLabel %>
+                          </a>
+                        <% }) %>
+                      </div>
+                    <% } %>
+                  </div>
+                <% }) %>
+              <% } %>
             </div>
           </div>
         </div>
-        <a href="/services" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Services' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-cogs mr-1"></i> <%= __isAr ? 'الخدمات' : 'Services' %>
-        </a>
+        <!-- Services Dropdown -->
+        <div class="relative group services-dropdown">
+          <button class="inline-flex items-center text-gray-800 hover:text-primary transition font-medium <%= title === 'Services' ? 'text-primary font-semibold' : '' %>" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-cogs mr-1"></i>
+            <span><%= __isAr ? 'الخدمات' : 'Services' %></span>
+            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+          </button>
+          <div class="services-menu invisible opacity-0 transition-opacity duration-200 absolute left-0 mt-3 w-80 bg-white shadow-lg rounded-lg border border-gray-100 z-40 overflow-visible">
+            <div class="py-2 max-h-96 overflow-y-auto">
+              <a href="/services" class="block px-4 py-2 text-gray-800 hover:bg-gray-50 hover:text-primary font-semibold">
+                <%= __isAr ? 'كل الخدمات' : 'All Services' %>
+              </a>
+              <div class="border-t my-2"></div>
+              <% if (typeof navServicesTree !== 'undefined' && navServicesTree && navServicesTree.length) { %>
+                <% navServicesTree.forEach(function(svc) { 
+                     const hasChildren = Array.isArray(svc.children) && svc.children.length > 0;
+                     const svcLabel = (__isAr && svc.nameAr) ? svc.nameAr : svc.name;
+                %>
+                  <div class="px-2 py-1">
+                    <div class="flex items-center justify-between gap-1">
+                      <a href="/services#service-<%= svc._id %>" class="flex-1 block px-2 py-1 text-gray-800 hover:bg-gray-50 hover:text-primary font-medium">
+                        <%= svcLabel %>
+                      </a>
+                      <% if (hasChildren) { %>
+                        <button type="button"
+                                class="services-subtoggle w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-primary flex items-center justify-center shadow-sm"
+                                aria-label="Toggle sub-services"
+                                data-svc-id="<%= svc._id %>">
+                          <i class="fas fa-chevron-down text-xs transition-transform duration-150"></i>
+                        </button>
+                      <% } %>
+                    </div>
+                    <% if (hasChildren) { %>
+                      <div class="services-submenu <%= __isAr ? 'mt-1 mr-4 border-r border-gray-100 pr-3' : 'mt-1 ml-4 border-l border-gray-100 pl-3' %> space-y-0.5 hidden"
+                           data-svc-id="<%= svc._id %>">
+                        <% svc.children.forEach(function(sub) {
+                             const subLabel = (__isAr && sub.nameAr) ? sub.nameAr : sub.name;
+                        %>
+                          <a href="/services#service-<%= sub._id %>" class="block py-1 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">
+                            • <%= subLabel %>
+                          </a>
+                        <% }) %>
+                      </div>
+                    <% } %>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
         <a href="/gallery" class="text-gray-800 hover:text-primary transition font-medium <%= title === 'Gallery' ? 'text-primary font-semibold' : '' %>">
           <i class="fas fa-images mr-1"></i> <%= __isAr ? 'المعرض' : 'Gallery' %>
         </a>
@@ -149,20 +225,92 @@
             <span><i class="fas fa-industry mr-2"></i> <%= __isAr ? 'المنتجات' : 'Products' %></span>
             <i class="fas fa-chevron-down text-xs"></i>
           </button>
-          <div id="mobile-products-menu" class="hidden pl-6 pb-2">
-            <a href="/products" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'كل المنتجات' : 'All Products' %></a>
-            <a href="/products?category=Fuel%20Station%20Equipment" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'معدات محطات الوقود' : 'Fuel Station Equipment' %></a>
-            <a href="/products?category=LPG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات غاز البترول المسال (LPG)' : 'LPG Station' %></a>
-            <a href="/products?category=CNG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات الغاز الطبيعي المضغوط (CNG)' : 'CNG Station' %></a>
-            <a href="/products?category=LNG%20Station" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'محطات الغاز الطبيعي المسال (LNG)' : 'LNG Station' %></a>
-            <a href="/products?category=EV%20Chargers" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'شواحن السيارات الكهربائية' : 'EV Chargers' %></a>
-            <a href="/products?category=Station%20Automation" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'أتمتة المحطات' : 'Station Automation' %></a>
-            <a href="/products?category=AdBlue%20Solutions" class="block text-gray-800 hover:text-primary transition py-2"><%= __isAr ? 'حلول AdBlue' : 'AdBlue Solutions' %></a>
+          <div id="mobile-products-menu" class="hidden pl-2 pb-2" data-is-ar="<%= __isAr ? '1' : '0' %>">
+            <a href="/products" class="block text-gray-800 hover:text-primary transition py-2 font-semibold px-2">
+              <%= __isAr ? 'كل المنتجات' : 'All Products' %>
+            </a>
+            <% if (typeof navCategoriesTree !== 'undefined' && navCategoriesTree && navCategoriesTree.length) { %>
+              <% navCategoriesTree.forEach(function(cat) { 
+                   const hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
+                   const catLabel = (__isAr && cat.nameAr) ? cat.nameAr : cat.name;
+              %>
+                <div class="mt-1">
+                  <a
+                    href="<%= hasChildren ? 'javascript:void(0)' : '/products?category=' + encodeURIComponent(cat.name) %>"
+                    class="flex items-center justify-between px-2 py-2 rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200 transition products-mobile-parent"
+                    data-cat-name="<%= cat.name %>"
+                    data-has-children="<%= hasChildren ? '1' : '0' %>">
+                    <span class="font-medium"><%= catLabel %></span>
+                    <% if (hasChildren) { %>
+                      <span class="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center shadow-sm">
+                        <i class="fas fa-chevron-down text-xs text-gray-500 products-mobile-icon transition-transform duration-150"></i>
+                      </span>
+                    <% } %>
+                  </a>
+                  <% if (hasChildren) { %>
+                    <div
+                      class="products-mobile-submenu <%= __isAr ? 'mt-2 mr-4 border-r border-gray-200 pr-3' : 'mt-2 ml-4 border-l border-gray-200 pl-3' %> space-y-0.5 hidden"
+                      data-cat-name="<%= cat.name %>">
+                      <% cat.children.forEach(function(sub) {
+                           const subLabel = (__isAr && sub.nameAr) ? sub.nameAr : sub.name;
+                      %>
+                        <a href="/products?category=<%= sub.name %>" class="block text-gray-700 hover:text-primary transition py-1 text-sm">
+                          • <%= subLabel %>
+                        </a>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                </div>
+              <% }) %>
+            <% } %>
           </div>
         </div>
-        <a href="/services" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Services' ? 'text-primary font-semibold' : '' %>">
-          <i class="fas fa-cogs mr-2"></i> <%= __isAr ? 'الخدمات' : 'Services' %>
-        </a>
+        <!-- Mobile Services Collapsible -->
+        <div>
+          <button id="mobile-services-toggle" class="w-full text-left text-gray-800 hover:text-primary transition py-2 flex items-center justify-between font-medium">
+            <span><i class="fas fa-cogs mr-2"></i> <%= __isAr ? 'الخدمات' : 'Services' %></span>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </button>
+          <div id="mobile-services-menu" class="hidden pl-2 pb-2">
+            <a href="/services" class="block text-gray-800 hover:text-primary transition py-2 font-semibold px-2">
+              <%= __isAr ? 'كل الخدمات' : 'All Services' %>
+            </a>
+            <% if (typeof navServicesTree !== 'undefined' && navServicesTree && navServicesTree.length) { %>
+              <% navServicesTree.forEach(function(svc) { 
+                   const hasChildren = Array.isArray(svc.children) && svc.children.length > 0;
+                   const svcLabel = (__isAr && svc.nameAr) ? svc.nameAr : svc.name;
+              %>
+                <div class="mt-1">
+                  <a
+                    href="<%= hasChildren ? 'javascript:void(0)' : '/services#service-' + svc._id %>"
+                    class="flex items-center justify-between px-2 py-2 rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200 transition services-mobile-parent"
+                    data-svc-id="<%= svc._id %>"
+                    data-has-children="<%= hasChildren ? '1' : '0' %>">
+                    <span class="font-medium"><%= svcLabel %></span>
+                    <% if (hasChildren) { %>
+                      <span class="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center shadow-sm">
+                        <i class="fas fa-chevron-down text-xs text-gray-500 services-mobile-icon transition-transform duration-150"></i>
+                      </span>
+                    <% } %>
+                  </a>
+                  <% if (hasChildren) { %>
+                    <div
+                      class="services-mobile-submenu <%= __isAr ? 'mt-2 mr-4 border-r border-gray-200 pr-3' : 'mt-2 ml-4 border-l border-gray-200 pl-3' %> space-y-0.5 hidden"
+                      data-svc-id="<%= svc._id %>">
+                      <% svc.children.forEach(function(sub) {
+                           const subLabel = (__isAr && sub.nameAr) ? sub.nameAr : sub.name;
+                      %>
+                        <a href="/services#service-<%= sub._id %>" class="block text-gray-700 hover:text-primary transition py-1 text-sm">
+                          • <%= subLabel %>
+                        </a>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
         <a href="/gallery" class="text-gray-800 hover:text-primary transition py-2 font-medium <%= title === 'Gallery' ? 'text-primary font-semibold' : '' %>">
           <i class="fas fa-images mr-2"></i> <%= __isAr ? 'المعرض' : 'Gallery' %>
         </a>
@@ -218,6 +366,15 @@
     });
   }
 
+  // Mobile services sub-menu toggle
+  const mobileServicesToggle = document.getElementById('mobile-services-toggle');
+  const mobileServicesMenu = document.getElementById('mobile-services-menu');
+  if (mobileServicesToggle && mobileServicesMenu) {
+    mobileServicesToggle.addEventListener('click', function() {
+      mobileServicesMenu.classList.toggle('hidden');
+    });
+  }
+
   // Delayed hover dropdowns for desktop (Products + Language)
   function setupDelayedDropdown(containerSelector, menuSelector, delayMs) {
     const container = document.querySelector(containerSelector);
@@ -246,6 +403,178 @@
 
   // Apply ~250ms delay before auto-closing
   setupDelayedDropdown('.products-dropdown', '.products-menu', 250);
+  setupDelayedDropdown('.services-dropdown', '.services-menu', 250);
   setupDelayedDropdown('.lang-dropdown', '.lang-menu', 250);
+
+  // Desktop Products submenu toggle (arrow button)
+  (function() {
+    const productsMenu = document.querySelector('.products-menu');
+    if (!productsMenu) return;
+
+    productsMenu.addEventListener('click', function(e) {
+      const toggle = e.target.closest('.products-subtoggle');
+      if (!toggle) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const catId = toggle.getAttribute('data-cat-id');
+      if (!catId) return;
+
+      const submenu = productsMenu.querySelector('.products-submenu[data-cat-id="' + catId + '"]');
+      if (!submenu) return;
+
+      submenu.classList.toggle('hidden');
+
+      const icon = toggle.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('rotate-180');
+      }
+    });
+  })();
+
+  // Desktop Services submenu toggle (arrow button)
+  (function() {
+    const servicesMenu = document.querySelector('.services-menu');
+    if (!servicesMenu) return;
+
+    servicesMenu.addEventListener('click', function(e) {
+      const toggle = e.target.closest('.services-subtoggle');
+      if (!toggle) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const svcId = toggle.getAttribute('data-svc-id');
+      if (!svcId) return;
+
+      const submenu = servicesMenu.querySelector('.services-submenu[data-svc-id="' + svcId + '"]');
+      if (!submenu) return;
+
+      submenu.classList.toggle('hidden');
+
+      const icon = toggle.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('rotate-180');
+      }
+    });
+  })();
+
+  // Mobile Products submenu toggle (per-category, similar feel to desktop/products page)
+  (function() {
+    const mobileProductsMenuEl = document.getElementById('mobile-products-menu');
+    if (!mobileProductsMenuEl) return;
+
+    mobileProductsMenuEl.addEventListener('click', function(e) {
+      const parentLink = e.target.closest('.products-mobile-parent');
+      if (!parentLink || !mobileProductsMenuEl.contains(parentLink)) return;
+
+      const hasChildren = parentLink.getAttribute('data-has-children') === '1';
+      if (!hasChildren) {
+        // Normal navigation for items without children
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const catName = parentLink.getAttribute('data-cat-name');
+      if (!catName) return;
+
+      const safeName = catName.replace(/"/g, '\\"');
+      const submenu = mobileProductsMenuEl.querySelector('.products-mobile-submenu[data-cat-name="' + safeName + '"]');
+      if (!submenu) return;
+
+      const isOpening = submenu.classList.contains('hidden');
+
+      // Close other submenus and reset icons
+      mobileProductsMenuEl.querySelectorAll('.products-mobile-submenu').forEach(function(sm) {
+        if (sm !== submenu) sm.classList.add('hidden');
+      });
+      mobileProductsMenuEl.querySelectorAll('.products-mobile-parent').forEach(function(link) {
+        const iconEl = link.querySelector('.products-mobile-icon');
+        link.classList.remove('bg-primary', 'text-white');
+        link.classList.add('bg-gray-100', 'text-gray-800');
+        if (iconEl) iconEl.classList.remove('rotate-180', 'text-primary');
+      });
+
+      // Toggle current
+      if (isOpening) {
+        submenu.classList.remove('hidden');
+        parentLink.classList.remove('bg-gray-100', 'text-gray-800');
+        parentLink.classList.add('bg-primary', 'text-white');
+      } else {
+        submenu.classList.add('hidden');
+        parentLink.classList.remove('bg-primary', 'text-white');
+        parentLink.classList.add('bg-gray-100', 'text-gray-800');
+      }
+
+      const icon = parentLink.querySelector('.products-mobile-icon');
+      if (icon) {
+        if (isOpening) {
+          icon.classList.add('rotate-180', 'text-primary');
+        } else {
+          icon.classList.remove('rotate-180', 'text-primary');
+        }
+      }
+    });
+  })();
+
+  // Mobile Services submenu toggle (per-category, similar feel to products)
+  (function() {
+    const mobileServicesMenuEl = document.getElementById('mobile-services-menu');
+    if (!mobileServicesMenuEl) return;
+
+    mobileServicesMenuEl.addEventListener('click', function(e) {
+      const parentLink = e.target.closest('.services-mobile-parent');
+      if (!parentLink || !mobileServicesMenuEl.contains(parentLink)) return;
+
+      const hasChildren = parentLink.getAttribute('data-has-children') === '1';
+      if (!hasChildren) {
+        // Normal navigation for items without children
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const svcId = parentLink.getAttribute('data-svc-id');
+      if (!svcId) return;
+
+      const submenu = mobileServicesMenuEl.querySelector('.services-mobile-submenu[data-svc-id="' + svcId + '"]');
+      if (!submenu) return;
+
+      const isOpening = submenu.classList.contains('hidden');
+
+      // Close other submenus and reset icons
+      mobileServicesMenuEl.querySelectorAll('.services-mobile-submenu').forEach(function(sm) {
+        if (sm !== submenu) sm.classList.add('hidden');
+      });
+      mobileServicesMenuEl.querySelectorAll('.services-mobile-parent').forEach(function(link) {
+        const iconEl = link.querySelector('.services-mobile-icon');
+        link.classList.remove('bg-primary', 'text-white');
+        link.classList.add('bg-gray-100', 'text-gray-800');
+        if (iconEl) iconEl.classList.remove('rotate-180', 'text-primary');
+      });
+
+      // Toggle current
+      if (isOpening) {
+        submenu.classList.remove('hidden');
+        parentLink.classList.remove('bg-gray-100', 'text-gray-800');
+        parentLink.classList.add('bg-primary', 'text-white');
+      } else {
+        submenu.classList.add('hidden');
+        parentLink.classList.remove('bg-primary', 'text-white');
+        parentLink.classList.add('bg-gray-100', 'text-gray-800');
+      }
+
+      const icon = parentLink.querySelector('.services-mobile-icon');
+      if (icon) {
+        if (isOpening) {
+          icon.classList.add('rotate-180', 'text-primary');
+        } else {
+          icon.classList.remove('rotate-180', 'text-primary');
+        }
+      }
+    });
+  })();
 </script>
 

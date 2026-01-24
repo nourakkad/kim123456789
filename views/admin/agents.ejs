@@ -61,7 +61,7 @@
           <h5 class="modal-title" id="agentModalTitle">Add Agent</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <form id="agentForm">
+        <form id="agentForm" enctype="multipart/form-data">
           <div class="modal-body">
             <input type="hidden" id="agentId">
             <div class="row">
@@ -72,6 +72,20 @@
               <div class="col-md-6 mb-3">
                 <label class="form-label">Role / Title</label>
                 <input type="text" class="form-control" id="agentRole">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Logo (optional)</label>
+                <input type="file" class="form-control" id="agentLogo" name="logo" accept="image/*">
+                <small class="form-hint">Recommended: square logo, PNG or JPG.</small>
+              </div>
+              <div class="col-md-6 mb-3 d-flex align-items-center" id="agentLogoPreviewCol" style="display:none;">
+                <div>
+                  <p class="mb-2 fw-bold">Current Logo:</p>
+                  <img id="agentLogoPreview" src="" alt="Logo preview" style="max-width: 120px; max-height: 80px; object-fit: contain; border-radius: 4px; border: 1px solid #ddd;">
+                </div>
               </div>
             </div>
 
@@ -245,6 +259,16 @@
         document.getElementById('agentOrder').value = item.order || 0;
         document.getElementById('agentIsActive').checked = !!item.isActive;
 
+        // Logo preview
+        const logoCol = document.getElementById('agentLogoPreviewCol');
+        const logoImg = document.getElementById('agentLogoPreview');
+        if (item.logo && logoCol && logoImg) {
+          logoImg.src = item.logo;
+          logoCol.style.display = 'flex';
+        } else if (logoCol) {
+          logoCol.style.display = 'none';
+        }
+
         if (agentModalInstance) agentModalInstance.show();
       } catch (error) {
         console.error('Error editing agent:', error);
@@ -277,23 +301,31 @@
       submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
 
       try {
-        const payload = { name, role, tag, type, description, location, email, phone, order, isActive };
-        let response;
-        if (agentEditMode) {
-          response = await fetch(`/api/agents/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            credentials: 'same-origin'
-          });
-        } else {
-          response = await fetch('/api/agents', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            credentials: 'same-origin'
-          });
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('role', role);
+        formData.append('tag', tag);
+        formData.append('type', type);
+        formData.append('description', description);
+        formData.append('location', location);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('order', order);
+        formData.append('isActive', isActive);
+
+        const logoInput = document.getElementById('agentLogo');
+        if (logoInput && logoInput.files && logoInput.files[0]) {
+          formData.append('logo', logoInput.files[0]);
         }
+
+        const url = agentEditMode ? `/api/agents/${id}` : '/api/agents';
+        const method = agentEditMode ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+          method,
+          body: formData,
+          credentials: 'same-origin'
+        });
 
         const data = await response.json();
         if (response.ok && data.success) {

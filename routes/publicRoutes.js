@@ -4,6 +4,8 @@ const Product = require('../models/Product');
 const Gallery = require('../models/Gallery');
 const Settings = require('../models/Settings');
 const Agent = require('../models/Agent');
+const Service = require('../models/Service');
+const Category = require('../models/Category');
 const locales = require('../locales');
 const { customerOptional, protectCustomerView } = require('../middleware/auth');
 const rateLimit = require('express-rate-limit');
@@ -34,6 +36,60 @@ router.use(async (req, res, next) => {
     const localeKey = lang === 'ar' ? 'ar' : 'en';
     res.locals.t = locales[localeKey] || locales.en;
 
+    // Load active categories for navbar (with subcategories)
+    try {
+      const rawCategories = await Category.find({ isActive: true })
+        .sort({ order: 1, name: 1 })
+        .lean();
+
+      const catParents = rawCategories.filter((c) => !c.parent);
+      const catChildrenByParent = {};
+      rawCategories.forEach((c) => {
+        if (c.parent) {
+          const key = String(c.parent);
+          if (!catChildrenByParent[key]) catChildrenByParent[key] = [];
+          catChildrenByParent[key].push(c);
+        }
+      });
+
+      const navCategoriesTree = catParents.map((p) => ({
+        ...p,
+        children: catChildrenByParent[String(p._id)] || []
+      }));
+
+      res.locals.navCategoriesTree = navCategoriesTree;
+    } catch (catErr) {
+      console.error('Error loading navbar categories:', catErr);
+      res.locals.navCategoriesTree = [];
+    }
+
+    // Load active services for navbar (with sub-services)
+    try {
+      const rawServices = await Service.find({ isActive: true })
+        .sort({ order: 1, name: 1 })
+        .lean();
+
+      const svcParents = rawServices.filter((s) => !s.parent);
+      const svcChildrenByParent = {};
+      rawServices.forEach((s) => {
+        if (s.parent) {
+          const key = String(s.parent);
+          if (!svcChildrenByParent[key]) svcChildrenByParent[key] = [];
+          svcChildrenByParent[key].push(s);
+        }
+      });
+
+      const navServicesTree = svcParents.map((p) => ({
+        ...p,
+        children: svcChildrenByParent[String(p._id)] || []
+      }));
+
+      res.locals.navServicesTree = navServicesTree;
+    } catch (svcErr) {
+      console.error('Error loading navbar services:', svcErr);
+      res.locals.navServicesTree = [];
+    }
+
     // Persist language in cookie (non-httpOnly so frontend could also read if ever needed)
     if (!req.cookies || req.cookies.lang !== lang) {
       res.cookie('lang', lang, {
@@ -46,6 +102,8 @@ router.use(async (req, res, next) => {
     res.locals.settings = res.locals.settings || {};
     res.locals.lang = 'en';
     res.locals.t = locales.en;
+    res.locals.navCategoriesTree = res.locals.navCategoriesTree || [];
+    res.locals.navServicesTree = res.locals.navServicesTree || [];
   }
 
   next();
@@ -109,11 +167,60 @@ router.get('/agents', async (req, res) => {
   }
 });
 
-// Services page
-router.get('/services', (req, res) => {
-  res.render('pages/services', {
-    title: 'Services'
-  });
+// Services page (data-driven from Service model)
+router.get('/services', async (req, res) => {
+  try {
+    const parentId = (req.query.parent || '').toString().trim();
+
+    const services = await Service.find({ isActive: true })
+      .sort({ order: 1, name: 1 })
+      .lean();
+
+    const parents = services.filter((s) => !s.parent);
+    const childrenByParent = {};
+    services.forEach((s) => {
+      if (s.parent) {
+        const key = String(s.parent);
+        if (!childrenByParent[key]) childrenByParent[key] = [];
+        childrenByParent[key].push(s);
+      }
+    });
+
+    if (parentId) {
+      const selected = services.find((s) => String(s._id) === String(parentId));
+      if (!selected || selected.parent) {
+        // Invalid parent id or not a top-level service -> fallback to main view
+        return res.redirect('/services');
+      }
+
+      const subServices = childrenByParent[String(selected._id)] || [];
+
+      return res.render('pages/services', {
+        title: 'Services',
+        selectedService: selected,
+        subServices,
+        serviceTree: null
+      });
+    }
+
+    const serviceTree = parents.map((p) => ({
+      ...p,
+      children: childrenByParent[String(p._id)] || []
+    }));
+
+    res.render('pages/services', {
+      title: 'Services',
+      serviceTree,
+      selectedService: null,
+      subServices: []
+    });
+  } catch (error) {
+    console.error('Services page error:', error);
+    res.status(500).render('pages/error', {
+      title: 'Error',
+      message: 'Error loading services'
+    });
+  }
 });
 
 // Products page
@@ -142,12 +249,13 @@ router.get('/products', async (req, res) => {
       .skip(skip)
       .limit(limit);
 
-    const categories = await Product.distinct('category');
+    // Use the same category tree as navbar for filters
+    const categoriesTree = res.locals.navCategoriesTree || [];
 
     res.render('pages/products', { 
       title: 'Products',
       products,
-      categories,
+      categoriesTree,
       currentCategory: category || '',
       searchQuery: search || '',
       pagination: {

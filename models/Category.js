@@ -14,6 +14,12 @@ const categorySchema = new mongoose.Schema({
     trim: true,
     maxlength: [100, 'Category Arabic name cannot exceed 100 characters']
   },
+  // Optional parent category (for subcategories)
+  parent: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Category',
+    default: null
+  },
   slug: {
     type: String,
     unique: true,

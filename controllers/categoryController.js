@@ -6,9 +6,12 @@ const Product = require('../models/Product');
 // @access  Public
 exports.listCategories = async (req, res) => {
   try {
-    const categories = await Category.find({}).sort({ order: 1, name: 1 });
+    const categories = await Category.find({})
+      .sort({ order: 1, name: 1 })
+      .populate('parent', 'name')
+      .lean();
 
-    // Build counts per category name
+    // Build counts per category name (products currently store category as a string)
     const countsAgg = await Product.aggregate([
       { $group: { _id: '$category', count: { $sum: 1 } } }
     ]);
@@ -17,9 +20,12 @@ exports.listCategories = async (req, res) => {
     const data = categories.map(c => ({
       _id: c._id,
       name: c.name,
+      nameAr: c.nameAr,
       slug: c.slug,
       order: c.order,
       isActive: c.isActive,
+      parentId: c.parent ? c.parent._id : null,
+      parentName: c.parent ? c.parent.name : null,
       productCount: countsMap.get(c.name) || 0,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt
@@ -36,7 +42,7 @@ exports.listCategories = async (req, res) => {
 // @access  Private (Admin)
 exports.createCategory = async (req, res) => {
   try {
-    const { name, order = 0, isActive = true } = req.body;
+    const { name, nameAr, order = 0, isActive = true, parent } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Name is required' });
     }
@@ -46,7 +52,26 @@ exports.createCategory = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Category already exists' });
     }
 
-    const category = await Category.create({ name: name.trim(), order, isActive });
+    let parentRef = null;
+    if (parent) {
+      const parentCat = await Category.findById(parent);
+      if (!parentCat) {
+        return res.status(400).json({ success: false, message: 'Parent category not found' });
+      }
+      // Optional: prevent more than 2 levels (no sub-sub-categories)
+      if (parentCat.parent) {
+        return res.status(400).json({ success: false, message: 'Cannot assign a subcategory as parent' });
+      }
+      parentRef = parentCat._id;
+    }
+
+    const category = await Category.create({
+      name: name.trim(),
+      nameAr,
+      order,
+      isActive,
+      parent: parentRef
+    });
     return res.status(201).json({ success: true, message: 'Category created', data: category });
   } catch (error) {
     return res.status(500).json({ success: false, message: 'Error creating category' });
@@ -59,7 +84,7 @@ exports.createCategory = async (req, res) => {
 exports.updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, order, isActive } = req.body;
+    const { name, nameAr, order, isActive, parent } = req.body;
 
     const category = await Category.findById(id);
     if (!category) {
@@ -77,8 +102,28 @@ exports.updateCategory = async (req, res) => {
       category.name = name.trim();
     }
 
+    if (nameAr !== undefined) category.nameAr = nameAr;
     if (typeof order !== 'undefined') category.order = order;
     if (typeof isActive !== 'undefined') category.isActive = isActive;
+
+    // Handle parent assignment (for subcategories)
+    if (typeof parent !== 'undefined') {
+      if (!parent) {
+        category.parent = null;
+      } else {
+        if (String(parent) === String(id)) {
+          return res.status(400).json({ success: false, message: 'Category cannot be its own parent' });
+        }
+        const parentCat = await Category.findById(parent);
+        if (!parentCat) {
+          return res.status(400).json({ success: false, message: 'Parent category not found' });
+        }
+        if (parentCat.parent) {
+          return res.status(400).json({ success: false, message: 'Cannot assign a subcategory as parent' });
+        }
+        category.parent = parentCat._id;
+      }
+    }
 
     await category.save();
 
@@ -107,6 +152,11 @@ exports.deleteCategory = async (req, res) => {
     const inUse = await Product.countDocuments({ category: category.name });
     if (inUse > 0) {
       return res.status(400).json({ success: false, message: 'Cannot delete: category in use by products' });
+    }
+
+    const hasChildren = await Category.countDocuments({ parent: category._id });
+    if (hasChildren > 0) {
+      return res.status(400).json({ success: false, message: 'Cannot delete: category has subcategories' });
     }
 
     await category.deleteOne();
