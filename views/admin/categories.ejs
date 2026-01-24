@@ -23,7 +23,7 @@
               <h2 class="page-title">Manage Categories</h2>
             </div>
             <div class="col-auto">
-              <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="openCreateModal()">
+              <button class="btn btn-primary" type="button" onclick="openCreateModal()">
                 <i class="ti ti-plus me-1"></i> Add Category
               </button>
             </div>
@@ -194,6 +194,17 @@
       document.getElementById('order').value = 0;
       document.getElementById('isActive').checked = true;
       populateParentOptions();
+
+      try {
+        if (modal) {
+          modal.show();
+        } else if (window.bootstrap && document.getElementById('categoryModal')) {
+          modal = new window.bootstrap.Modal(document.getElementById('categoryModal'));
+          modal.show();
+        }
+      } catch (e) {
+        console.error('Error showing category modal:', e);
+      }
     }
 
     async function editCategory(id) {
